@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>印尼语每日词卡学习助手 Pro</title>
+<style>
+  :root {
+    --bg: #f6f3eb;
+    --surface: #fcfaf5;
+    --card: #ffffff;
+    --sub: #f3efe6;
+    --border: #e5dec9;
+    --border-strong: #cfc4b0;
+    --text: #2c2825;
+    --muted: #787168;
+    --primary: #2e6f56;
+    --primary-dark: #215340;
+    --primary-light: #e7f3ee;
+    --amber: #d97706;
+    --amber-bg: #fef3c7;
+    --amber-border: #fcd34d;
+    --purple: #6d28d9;
+    --purple-bg: #f3e8ff;
+    --purple-border: #d8b4fe;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --shadow: 0 2px 8px rgba(44, 40, 37, 0.05);
+    --shadow-md: 0 6px 18px rgba(44, 40, 37, 0.09);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: 64px;
+  }
+  .container { max-width: 1140px; margin: 0 auto; padding: 14px; }
+
+  #errorBanner {
+    display: none;
+    background: var(--danger-bg);
+    color: #991b1b;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border-bottom: 1px solid #fca5a5;
+  }
+
+  /* 顶部 Header */
+  .header-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: var(--primary); color: #fff;
+    font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .title-wrap h1 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge-count {
+    font-size: 11.5px; font-weight: 700;
+    background: var(--primary-light); color: var(--primary);
+    padding: 2px 9px; border-radius: 99px;
+  }
+  .subtitle { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* 三模式切换栏 */
+  .mode-switch {
+    display: inline-flex;
+    background: #ece6d8;
+    padding: 3px;
+    border-radius: 12px;
+    gap: 3px;
+  }
+  .mode-btn {
+    border: none; background: transparent;
+    padding: 8px 13px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .mode-btn.active {
+    background: var(--primary); color: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.14);
+  }
+
+  /* 工具控制栏 */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ctrl-group {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #fff; border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 10px; font-size: 12.5px;
+  }
+  select, button.tool-btn {
+    border: 1px solid var(--border); background: #fff;
+    color: var(--text); border-radius: 10px;
+    padding: 6px 11px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.12s;
+  }
+  select { border: none; background: transparent; outline: none; font-weight: 700; color: var(--primary); padding: 0; }
+  button.tool-btn:active { transform: scale(0.97); }
+  button.tool-btn.active { background: var(--amber-bg); border-color: var(--amber); color: #92400e; }
+  button.tool-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  button.tool-btn.purple { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple); }
+  button.tool-btn.danger { background: var(--danger-bg); border-color: #fca5a5; color: var(--danger); }
+
+  /* 搜索框 */
+  .search-wrap { position: relative; }
+  .search-input {
+    width: 100%; padding: 10px 58px 10px 14px;
+    border: 1px solid var(--border); border-radius: 11px;
+    background: #fff; font-size: 13.5px; outline: none;
+  }
+  .search-input:focus { border-color: var(--primary); }
+  .search-clear {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    background: #eee9dc; border: none; border-radius: 7px;
+    padding: 4px 9px; font-size: 11.5px; color: var(--muted); cursor: pointer; font-weight: 600;
+  }
+
+  /* 艾宾浩斯记忆曲线面板 */
+  .ebbinghaus-panel {
+    background: linear-gradient(135deg, #fffdf9 0%, #f4f9f6 100%);
+    border: 1px solid #c5dfd3;
+    border-radius: 14px;
+    padding: 13px 15px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .eb-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .eb-title { font-size: 14px; font-weight: 800; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; }
+  .eb-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .eb-chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .eb-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #fff; border: 1px solid #b8d8ca;
+    padding: 4px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 600; color: var(--primary-dark);
+    cursor: pointer;
+  }
+  .eb-chip .eb-remain {
+    background: var(--amber-bg); color: #92400e;
+    padding: 1px 6px; border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .eb-chip.done .eb-remain {
+    background: var(--primary-light); color: var(--primary);
+  }
+  .eb-note { font-size: 12.5px; color: var(--muted); }
+
+  /* 横向滚动条（天数与分类） */
+  .scroll-row {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .scroll-row::-webkit-scrollbar { display: none; }
+  .pill {
+    flex-shrink: 0; border: 1px solid var(--border); background: #fff;
+    padding: 6px 13px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
+    color: var(--muted); cursor: pointer;
+  }
+  .pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .pill.review-pill.active { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .pill.eb-pill.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+  /* 进度信息栏 */
+  .status-bar {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px; margin-bottom: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .stats-badges { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+  .stat-chip { padding: 3px 10px; border-radius: 99px; font-weight: 700; }
+
+  /* 分栏标题 */
+  .section-divider {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    margin: 14px 0 10px;
+    padding: 8px 13px;
+    border-radius: 11px;
+    font-size: 14px; font-weight: 800;
+  }
+  .section-divider.core {
+    background: var(--primary-light); color: var(--primary-dark);
+    border-left: 4px solid var(--primary);
+  }
+  .section-divider.extra {
+    background: var(--purple-bg); color: var(--purple);
+    border-left: 4px solid var(--purple);
+    margin-top: 22px;
+  }
+
+  /* 单词卡片网格 */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .card.mastered { border-color: #9ed4be; background: #fbfefc; border-left: 4px solid var(--primary); }
+  .card.review { border-color: var(--amber-border); background: #fffdf7; border-left: 4px solid var(--amber); }
+  .card.extra-card { border-color: var(--purple-border); background: #fdfaff; }
+  .card.loop-active { box-shadow: 0 0 0 3px rgba(46, 111, 86, 0.28); border-color: var(--primary); }
+
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-top-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .word-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; cursor: pointer; }
+  .word-id { font-size: 11px; color: #a8a29e; font-weight: 700; }
+  .word-text { font-size: 21px; font-weight: 800; color: #1c1917; }
+  .word-pos { font-size: 12px; font-style: italic; color: var(--muted); }
+  .speak-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--primary-light); color: var(--primary); font-size: 12px;
+  }
+
+  .status-btn {
+    border: 1px solid var(--border); background: #f8f6f0;
+    padding: 5px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .status-btn.review { background: var(--amber-bg); border-color: var(--amber); color: #b45309; }
+  .status-btn.mastered { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+  .del-btn {
+    border: 1px solid #fecaca; background: #fff5f5; color: var(--danger);
+    width: 26px; height: 26px; border-radius: 50%; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 8px; }
+  .ipa { font-family: monospace; font-size: 12px; color: var(--muted); }
+  .tag-cat { font-size: 11px; background: #f1ede2; color: #57534e; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+  .tag-slang {
+    font-size: 11px; background: var(--purple-bg); color: var(--purple);
+    padding: 2px 8px; border-radius: 99px; font-weight: 700; cursor: pointer;
+  }
+  .tag-extra-badge {
+    font-size: 11px; background: var(--purple-bg); color: var(--purple);
+    border: 1px solid var(--purple-border);
+    padding: 2px 8px; border-radius: 99px; font-weight: 700;
+  }
+
+  .meaning { font-size: 15px; font-weight: 600; color: #292524; margin-bottom: 10px; cursor: pointer; }
+  .blind-active .meaning, .blind-active .ex-zh {
+    filter: blur(5px); user-select: none; transition: filter 0.15s;
+  }
+  .blind-active .card:hover .meaning, .blind-active .card:hover .ex-zh,
+  .blind-active .card.revealed .meaning, .blind-active .card.revealed .ex-zh {
+    filter: none;
+  }
+
+  /* 例句区域与逐词点查 */
+  .example-box {
+    background: var(--sub); border-radius: 10px; padding: 9px 11px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .ex-id { font-size: 13.5px; font-weight: 600; color: #292524; line-height: 1.65; }
+  .ex-zh { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .tok-word {
+    border-bottom: 1.5px dashed #a8a29e;
+    padding: 1px 2px; border-radius: 4px; cursor: pointer;
+  }
+  .tok-word:hover, .tok-word:active { background: var(--primary-light); color: var(--primary); border-bottom-color: var(--primary); }
+
+  /* 自由范围选择器 */
+  .scope-bar {
+    max-width: 680px; margin: 0 auto 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow);
+  }
+  .scope-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .scope-custom-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding-top: 8px; border-top: 1px dashed var(--border);
+    font-size: 12.5px; color: var(--text);
+  }
+  .scope-select-box {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #fff; border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: 8px;
+  }
+  .scope-chk {
+    display: inline-flex; align-items: center; gap: 5px;
+    cursor: pointer; font-weight: 600; color: var(--primary-dark);
+  }
+
+  /* 拼写自查 & 测验卡片 */
+  .recall-wrap {
+    max-width: 680px; margin: 0 auto;
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 18px; padding: 22px 20px; box-shadow: var(--shadow-md);
+    text-align: center;
+  }
+  .recall-header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 14px; font-size: 13px; color: var(--muted);
+  }
+  .recall-word {
+    font-size: 38px; font-weight: 800; color: #1c1917;
+    letter-spacing: 0.4px; margin: 10px 0 6px; cursor: pointer;
+    word-break: break-word;
+  }
+  .recall-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .recall-reveal-btn {
+    width: 100%; padding: 15px; border-radius: 12px;
+    border: 2px dashed var(--primary); background: var(--primary-light);
+    color: var(--primary); font-size: 16px; font-weight: 700;
+    cursor: pointer; margin: 8px 0;
+  }
+  .recall-answer-box {
+    background: #faf8f2; border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; margin-top: 14px; text-align: left;
+    animation: fadeIn 0.16s ease;
+  }
+  .recall-actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px;
+  }
+  .recall-nav-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border);
+  }
+  .recall-nav-btn {
+    flex: 1; padding: 11px 14px; border-radius: 11px;
+    border: 1px solid var(--border-strong); background: var(--surface);
+    color: var(--text); font-size: 13.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.12s;
+  }
+  .recall-nav-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+  .recall-nav-btn:active { transform: scale(0.97); }
+  @media (max-width: 480px) { .recall-actions { grid-template-columns: 1fr; } }
+  .btn-forgot {
+    padding: 13px; border-radius: 12px; border: 1px solid var(--amber);
+    background: var(--amber-bg); color: #92400e; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .btn-knew {
+    padding: 13px; border-radius: 12px; border: 1px solid var(--primary);
+    background: var(--primary); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+
+  .quiz-opt {
+    width: 100%; text-align: left; padding: 13px 15px; margin-bottom: 9px;
+    border: 1px solid var(--border); border-radius: 11px; background: #fff;
+    font-size: 14.5px; font-weight: 600; cursor: pointer; color: var(--text);
+  }
+  .quiz-opt.correct { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+  .quiz-opt.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+  /* 弹窗与浮层 */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-card {
+    background: #fff; border-radius: 16px; width: 100%; max-width: 450px;
+    padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-card h3 { margin: 0 0 10px; font-size: 16px; }
+  .modal-input, .modal-textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 11px; font-size: 13.5px; margin-bottom: 10px; font-family: inherit; outline: none;
+  }
+  .modal-input:focus, .modal-textarea:focus { border-color: var(--primary); }
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    background: #292524; color: #fff; padding: 9px 18px; border-radius: 99px;
+    font-size: 13px; font-weight: 600; z-index: 1200; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div id="errorBanner"></div>
+
+<div class="container" id="appRoot">
+  <!-- 顶部栏 -->
+  <div class="header-box">
+    <div class="header-top">
+      <div class="brand">
+        <div class="logo">ID</div>
+        <div class="title-wrap">
+          <h1>印尼语每日词卡 <span class="badge-count" id="totalBadge">200 词</span></h1>
+          <div class="subtitle">艾宾浩斯曲线复习 · 例句逐词点查归档 · 自由范围自测</div>
+        </div>
+      </div>
+
+      <!-- 三大核心模式切换 -->
+      <div class="mode-switch">
+        <button class="mode-btn active" data-action="setMode" data-val="learn">📖 卡片学习</button>
+        <button class="mode-btn" data-action="setMode" data-val="recall">🔍 拼写自查</button>
+        <button class="mode-btn" data-action="setMode" data-val="quiz">🎯 四选一测验</button>
+      </div>
+    </div>
+
+    <!-- 控制工具栏 -->
+    <div class="toolbar">
+      <div class="ctrl-group">
+        <span>🎙️</span>
+        <select id="voiceSelect"></select>
+        <button class="tool-btn" data-action="testVoice" style="padding:3px 8px;">试听</button>
+      </div>
+      <button class="tool-btn" id="speedBtn" data-action="toggleSpeed">🔊 1.0x</button>
+      <button class="tool-btn" id="loopBtn" data-action="toggleLoop">▶️ 连播</button>
+      <button class="tool-btn" id="blindBtn" data-action="toggleBlind">🙈 盲背</button>
+      <div class="ctrl-group">
+        <span>每日:</span>
+        <select id="perDaySelect">
+          <option value="10">10词</option>
+          <option value="15">15词</option>
+          <option value="20" selected>20词</option>
+          <option value="30">30词</option>
+        </select>
+      </div>
+      <button class="tool-btn primary" data-action="openAddModal">+ 添词</button>
+      <button class="tool-btn" data-action="openSyncModal">💾 进度备份/恢复</button>
+    </div>
+
+    <!-- 搜索框 -->
+    <div class="search-wrap" id="searchSection">
+      <input type="text" class="search-input" id="searchInput" placeholder="搜索印尼语单词、雅加达口语、中文释义或例句...">
+      <button class="search-clear" data-action="clearSearch">清空</button>
+    </div>
+  </div>
+
+  <!-- 艾宾浩斯记忆曲线复习面板 -->
+  <div class="ebbinghaus-panel" id="ebbinghausPanel"></div>
+
+  <!-- 天数与分类筛选（卡片学习模式下显示） -->
+  <div id="filterSection">
+    <div class="scroll-row" id="dayTabs"></div>
+    <div class="scroll-row" id="catTabs"></div>
+  </div>
+
+  <!-- 统计状态栏 -->
+  <div class="status-bar">
+    <div style="font-size:13.5px;font-weight:800;" id="viewTitle">Day 1 学习任务</div>
+    <div class="stats-badges">
+      <span class="stat-chip" style="background:var(--purple-bg);color:var(--purple);" id="statExtra">📌 扩展生词: 0</span>
+      <span class="stat-chip" style="background:var(--amber-bg);color:#b45309;" id="statReview">↻ 需复习: 0</span>
+      <span class="stat-chip" style="background:var(--primary-light);color:var(--primary);" id="statMastered">★ 已掌握: 0</span>
+    </div>
+  </div>
+
+  <!-- 主内容渲染区 -->
+  <div id="mainContent"></div>
+</div>
+
+<!-- 1. 例句逐词点查弹窗 -->
+<div class="modal-mask" id="wordLookupModal" data-action="closeModalOnMask">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:22px;font-weight:800;" id="luWord">-</span>
+        <button class="tool-btn primary" data-action="speakLookupWord">🔊 朗读</button>
+      </div>
+      <button class="tool-btn" data-action="closeModals">✕</button>
+    </div>
+    <div style="font-size:12px;color:var(--purple);font-weight:600;margin-bottom:6px;" id="luMorph"></div>
+    <div style="font-size:15px;font-weight:600;background:#faf8f2;padding:11px;border-radius:10px;margin-bottom:12px;" id="luMeaning">-</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;" id="luActions"></div>
+  </div>
+</div>
+
+<!-- 2. 跨版本/跨文件进度备份与恢复弹窗 -->
+<div class="modal-mask" id="syncModal" data-action="closeModalOnMask">
+  <div class="modal-card">
+    <h3>💾 学习进度跨版本迁移（永久防丢失）</h3>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:0;line-height:1.6;">
+      安卓浏览器每次打开新下载的 HTML 文件都会分配独立存储空间。更新前点<strong>「导出备份文件」</strong>或<strong>「一键复制进度码」</strong>，在新文件里即可 100% 还原所有学习标记与当天扩展生词。
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <button class="tool-btn primary" data-action="exportJsonFile">⬇️ 导出备份文件 (.json)</button>
+      <button class="tool-btn purple" data-action="triggerImportFile">⬆️ 导入备份文件 (.json)</button>
+      <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+    </div>
+    <textarea class="modal-textarea" id="syncTextarea" rows="5" placeholder="这里会生成你的进度备份码，也可直接粘贴之前的备份码..."></textarea>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
+      <button class="tool-btn" data-action="copySyncCode">📋 一键复制进度码</button>
+      <button class="tool-btn primary" data-action="restoreSyncCode">📥 粘贴并恢复进度</button>
+      <button class="tool-btn" data-action="closeModals">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 添加新词弹窗 -->
+<div class="modal-mask" id="addModal" data-action="closeModalOnMask">
+  <div class="modal-card">
+    <h3 id="addModalTitle">➕ 添加自定义生词到当前任务</h3>
+    <input class="modal-input" id="addWordIn" placeholder="印尼语单词 (如: santai)">
+    <input class="modal-input" id="addPosIn" placeholder="词性 (如: adj. / v. / n.)" value="v.">
+    <input class="modal-input" id="addMeaningIn" placeholder="中文释义 (如: 放松；悠闲)">
+    <input class="modal-input" id="addExIdIn" placeholder="印尼语例句 (选填)">
+    <input class="modal-input" id="addExZhIn" placeholder="例句中文翻译 (选填)">
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="tool-btn" data-action="closeModals">取消</button>
+      <button class="tool-btn primary" data-action="saveNewWord">保存并加入当天生词本</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  // =========================================================================
+  // 1. 8大分类 + 200个高频核心词库（紧凑元组格式，零截断、零语法错误）
+  //    格式: [id, word, pos, ipa, catIndex, slang, meaning, exId, exZh]
+  // =========================================================================
+  var CATS = ["核心动作", "日常生活", "人与社会", "思考交流", "时间方位", "程度状态", "出行餐饮", "雅加达口语"];
+
+  var RAW_WORDS = [
+    // --- 0: 核心动作 (1-25) ---
+    [1,"makan","v.","/ma.kan/",0,"","吃；吃饭","Saya mau makan nasi goreng.","我想吃炒饭。"],
+    [2,"minum","v.","/mi.num/",0,"","喝；饮","Dia minum kopi setiap pagi.","他每天早上喝咖啡。"],
+    [3,"pergi","v.","/pər.gi/",0,"","去；离开","Kami pergi ke kantor jam delapan.","我们八点去办公室。"],
+    [4,"datang","v.","/da.taŋ/",0,"","来；到达","Terima kasih sudah datang ke kegiatan ini.","谢谢你来参加这个活动。"],
+    [5,"pulang","v.","/pu.laŋ/",0,"","回家；返回","Jam berapa kamu pulang ke rumah?","你几点下班回家？"],
+    [6,"tidur","v.","/ti.dur/",0,"","睡觉","Jangan tidur terlalu malam.","不要睡得太晚。"],
+    [7,"bangun","v.","/ba.ŋun/",0,"","起床；醒来；建造","Saya bangun jam enam pagi setiap hari.","我每天早上六点起床。"],
+    [8,"kerja","v.","/kər.dʒa/",0,"kerjaan","工作；干活","Dia kerja di perusahaan teknologi.","他在一家科技公司工作。"],
+    [9,"belajar","v.","/bə.la.dʒar/",0,"","学习；学","Kami sedang belajar bahasa Indonesia.","我们正在学习印尼语。"],
+    [10,"ajar","v.","/a.dʒar/",0,"","教；教导","Guru itu mengajar matematika dengan sabar.","那位老师耐心地教数学。"],
+    [11,"beli","v.","/bə.li/",0,"","买；购买","Ibu beli buah di pasar pagi.","妈妈早上在市场买水果。"],
+    [12,"jual","v.","/dʒu.al/",0,"","卖；出售","Toko ini menjual baju murah.","这家店卖便宜的衣服。"],
+    [13,"bayar","v.","/ba.jar/",0,"","付款；支付","Bisa bayar pakai kartu kredit?","可以用信用卡付款吗？"],
+    [14,"lihat","v.","/li.hat/",0,"liat","看；看见","Coba lihat foto ini dulu.","先看看这张照片。"],
+    [15,"dengar","v.","/də.ŋar/",0,"denger","听；听见","Saya suka dengar musik sambil kerja.","我喜欢一边工作一边听音乐。"],
+    [16,"baca","v.","/ba.tʃa/",0,"","读；阅读","Dia suka baca buku sebelum tidur.","她喜欢睡前看书。"],
+    [17,"tulis","v.","/tu.lis/",0,"","写；书写","Tolong tulis nama lengkap Anda di sini.","请在这里写下您的全名。"],
+    [18,"buka","v.","/bu.ka/",0,"","打开；营业","Toko itu buka jam sembilan pagi.","那家店早上九点开门。"],
+    [19,"tutup","v.","/tu.tup/",0,"","关闭；关门","Tolong tutup pintu kalau keluar.","出去的时候请把门关上。"],
+    [20,"masuk","v.","/ma.suk/",0,"","进入；进来","Silakan masuk dan duduk dulu.","请进，先坐下。"],
+    [21,"keluar","v.","/kə.lu.ar/",0,"","出去；出来","Dia baru keluar dari ruangan.","他刚从房间里出来。"],
+    [22,"ambil","v.","/am.bil/",0,"","拿；取；带走","Tolong ambil paket saya di meja.","请帮我拿一下桌子上的包裹。"],
+    [23,"kirim","v.","/ki.rim/",0,"","寄；发送","Saya akan kirim email itu hari ini.","我今天会把那封邮件发出去。"],
+    [24,"cari","v.","/tʃa.ri/",0,"","找；寻找","Dia sedang cari kunci mobilnya.","他正在找他的车钥匙。"],
+    [25,"tunggu","v.","/tuŋ.gu/",0,"","等；等待","Tunggu sebentar, saya ambil jaket dulu.","等一下，我先拿件外套。"],
+
+    // --- 1: 日常生活 (26-50) ---
+    [26,"rumah","n.","/ru.mah/",1,"","房子；家","Rumah mereka dekat dari stasiun.","他们的房子离车站很近。"],
+    [27,"kamar","n.","/ka.mar/",1,"","房间；卧室","Kamar tidur ini sangat bersih dan rapi.","这间卧室非常干净整洁。"],
+    [28,"pintu","n.","/pin.tu/",1,"","门","Tolong ketuk pintu sebelum masuk.","进去前请先敲门。"],
+    [29,"jendela","n.","/dʒən.de.la/",1,"","窗户","Buka jendela supaya udara segar masuk.","打开窗户让新鲜空气进来。"],
+    [30,"meja","n.","/me.dʒa/",1,"","桌子","Kopi panas itu ada di atas meja.","那杯热咖啡在桌子上。"],
+    [31,"kursi","n.","/kur.si/",1,"","椅子","Silakan duduk di kursi sebelah sana.","请坐在那边的椅子上。"],
+    [32,"buku","n.","/bu.ku/",1,"","书；本子","Buku ini sangat menarik untuk dibaca.","这本书读起来很有趣。"],
+    [33,"telepon","n.","/te.le.pon/",1,"hp","电话；手机","Baterai telepon saya hampir habis.","我的手机电量快用完了。"],
+    [34,"uang","n.","/u.aŋ/",1,"duit","钱；货币","Dia rajin menabung uang setiap bulan.","他每个月都勤奋存钱。"],
+    [35,"baju","n.","/ba.dʒu/",1,"","衣服；上衣","Warna baju ini sangat cocok untukmu.","这件衣服的颜色很适合你。"],
+    [36,"sepatu","n.","/sə.pa.tu/",1,"","鞋子","Tolong lepas sepatu sebelum masuk rumah.","进屋前请脱鞋。"],
+    [37,"tas","n.","/tas/",1,"","包；袋子","Tas besar ini muat banyak barang.","这个大包能装很多东西。"],
+    [38,"kunci","n.","/kun.tʃi/",1,"","钥匙；关键","Jangan lupa bawa kunci kamar.","别忘了带房间钥匙。"],
+    [39,"air","n.","/a.ir/",1,"","水","Minum air putih baik untuk kesehatan.","喝白开水对健康有益。"],
+    [40,"listrik","n.","/lis.trik/",1,"","电；电力","Listrik di daerah ini sering padam.","这个地区经常停电。"],
+    [41,"lampu","n.","/lam.pu/",1,"","灯；电灯","Tolong matikan lampu sebelum tidur.","睡前请把灯关掉。"],
+    [42,"kertas","n.","/kər.tas/",1,"","纸；纸张","Boleh saya pinjam satu lembar kertas?","我可以借一张纸吗？"],
+    [43,"pena","n.","/pe.na/",1,"pulpen","笔；钢笔","Saya perlu pena untuk tanda tangan.","我需要一支笔来签名。"],
+    [44,"obat","n.","/o.bat/",1,"","药；药物","Jangan lupa minum obat setelah makan.","饭后别忘了吃药。"],
+    [45,"mandi","v.","/man.di/",1,"","洗澡","Saya mandi dua kali setiap hari.","我每天洗两次澡。"],
+    [46,"cuci","v.","/tʃu.tʃi/",1,"","洗；洗涤","Tolong cuci tangan sebelum makan.","饭前请洗手。"],
+    [47,"masak","v.","/ma.sak/",1,"","做饭；烹饪","Ibu suka masak makanan tradisional.","妈妈喜欢做传统菜肴。"],
+    [48,"bersih","adj.","/bər.sih/",1,"","干净的；清洁的","Kita harus jaga lingkungan tetap bersih.","我们要保持环境干净。"],
+    [49,"kotor","adj.","/ko.tor/",1,"","脏的","Baju ini kotor, harus dicuci.","这件衣服脏了，得洗一下。"],
+    [50,"payung","n.","/pa.juŋ/",1,"","雨伞","Bawa payung karena cuaca mendung.","带上雨伞，因为天气阴沉。"],
+
+    // --- 2: 人与社会 (51-75) ---
+    [51,"saya","pron.","/sa.ja/",2,"aku / gue","我（正式）","Saya berasal dari kota besar.","我来自一座大城市。"],
+    [52,"kamu","pron.","/ka.mu/",2,"lu / lo","你","Terima kasih banyak atas bantuanmu.","非常感谢你的帮助。"],
+    [53,"dia","pron.","/di.a/",2,"","他；她","Dia teman sekantor saya.","他是我同办公室的同事。"],
+    [54,"kami","pron.","/ka.mi/",2,"","我们（不含听者）","Kami tinggal di Jakarta Barat.","我们住在西雅加达。"],
+    [55,"kita","pron.","/ki.ta/",2,"","咱们（含听者）","Mari kita belajar bersama hari ini.","今天我们一起学习吧。"],
+    [56,"mereka","pron.","/mə.re.ka/",2,"","他们","Mereka sedang bermain sepak bola.","他们正在踢足球。"],
+    [57,"orang","n.","/o.raŋ/",2,"","人；人们","Banyak orang suka minum kopi susu.","很多人喜欢喝牛奶咖啡。"],
+    [58,"teman","n.","/tə.man/",2,"temen","朋友","Dia teman baik saya sejak kuliah.","他是我从大学起的好朋友。"],
+    [59,"keluarga","n.","/kə.lu.ar.ga/",2,"","家庭；家人","Akhir pekan ini kami berkumpul bersama keluarga.","这个周末我们和家人聚会。"],
+    [60,"ibu","n.","/i.bu/",2,"mama / bu","母亲；妈妈；女士","Ibu saya suka baca koran pagi.","我妈妈喜欢早上看报纸。"],
+    [61,"ayah","n.","/a.jah/",2,"papa / bapak","父亲；爸爸","Ayah berangkat kerja jam tujuh pagi.","爸爸早上七点去上班。"],
+    [62,"anak","n.","/a.nak/",2,"","孩子；子女","Anak-anak sedang bermain di taman.","孩子们正在公园里玩耍。"],
+    [63,"kakak","n.","/ka.kak/",2,"kak","哥哥；姐姐","Kakak perempuan saya tinggal di Bandung.","我姐姐住在万隆。"],
+    [64,"adik","n.","/a.dik/",2,"dek","弟弟；妹妹","Adik saya masih belajar di sekolah.","我弟弟还在学校读书。"],
+    [65,"guru","n.","/gu.ru/",2,"","老师；教师","Guru bahasa kami sangat ramah.","我们的语言老师非常友好。"],
+    [66,"dokter","n.","/dok.tər/",2,"","医生","Dokter menyarankan saya banyak istirahat.","医生建议我多休息。"],
+    [67,"polisi","n.","/po.li.si/",2,"","警察","Polisi sedang mengatur lalu lintas di jalan.","警察正在路上指挥交通。"],
+    [68,"tamu","n.","/ta.mu/",2,"","客人；来宾","Mari kita sambut tamu dari luar kota.","让我们迎接来自外地的客人。"],
+    [69,"nama","n.","/na.ma/",2,"","名字；名称","Siapa nama lengkap Anda?","请问您的全名是什么？"],
+    [70,"negara","n.","/nə.ga.ra/",2,"","国家","Indonesia adalah negara kepulauan besar.","印尼是一个大型群岛国家。"],
+    [71,"kota","n.","/ko.ta/",2,"","城市","Kota ini selalu ramai pada malam hari.","这座城市晚上总是很热闹。"],
+    [72,"kantor","n.","/kan.tor/",2,"","办公室","Kantor kami ada di pusat kota.","我们的办公室在市中心。"],
+    [73,"sekolah","n.","/sə.ko.lah/",2,"","学校","Anak itu pergi ke sekolah setiap pagi.","那个孩子每天早上去上学。"],
+    [74,"pasar","n.","/pa.sar/",2,"","市场；菜场","Sayur di pasar pagi sangat segar.","早市上的蔬菜非常新鲜。"],
+    [75,"toko","n.","/to.ko/",2,"","商店；店铺","Toko roti di sebelah sana sangat terkenal.","那边那家面包店非常有名。"],
+
+    // --- 3: 思考交流 (76-100) ---
+    [76,"kata","n.","/ka.ta/",3,"","词；话","Kata itu agak sulit dieja.","那个词有点难拼写。"],
+    [77,"cerita","n.","/tʃə.ri.ta/",3,"","故事；讲述","Cerita itu sangat lucu dan menarik.","那个故事非常有趣好玩。"],
+    [78,"bicara","v.","/bi.tʃa.ra/",3,"ngomong","说话；交谈","Dia bisa bicara tiga bahasa dengan lancar.","他能流利地说三种语言。"],
+    [79,"jawab","v.","/dʒa.wab/",3,"","回答；答复","Tolong jawab pertanyaan ini dengan jujur.","请如实回答这个问题。"],
+    [80,"jelaskan","v.","/dʒə.las.kan/",3,"","解释；说明","Guru menjelaskan rumus itu dengan pelan.","老师慢慢地解释了那个公式。"],
+    [81,"tanya","v.","/ta.ɲa/",3,"nanya","问；询问","Kalau tidak tahu, silakan tanya saja.","如果不知道，尽管问吧。"],
+    [82,"pendapat","n.","/pən.da.pat/",3,"","意见；看法","Pendapat mereka tentang hal ini berbeda.","他们对这件事的看法不同。"],
+    [83,"alasan","n.","/a.la.san/",3,"","理由；原因","Apa alasan kamu datang terlambat?","你迟到的理由是什么？"],
+    [84,"tahu","v.","/ta.hu/",3,"tau","知道；了解；豆腐","Maaf, saya tidak tahu alamatnya.","抱歉，我不知道那个地址。"],
+    [85,"mengerti","v.","/mə.ŋər.ti/",3,"ngerti","明白；理解","Apakah kamu mengerti maksud saya?","你明白我的意思吗？"],
+    [86,"pikir","v.","/pi.kir/",3,"","想；思考","Saya pikir ide ini sangat bagus.","我觉得这个主意非常好。"],
+    [87,"ingat","v.","/i.ŋat/",3,"inget","记得；记住","Saya masih ingat nama teman lama itu.","我还记得那位老朋友的名字。"],
+    [88,"lupa","v.","/lu.pa/",3,"","忘记","Jangan lupa matikan lampu sebelum keluar.","出去前别忘了关灯。"],
+    [89,"percaya","v.","/pər.tʃa.ja/",3,"","相信；信任","Saya percaya kamu pasti bisa.","我相信你一定可以的。"],
+    [90,"setuju","v.","/sə.tu.dʒu/",3,"","同意；赞成","Kami semua setuju dengan rencana ini.","我们都同意这个计划。"],
+    [91,"bantu","v.","/ban.tu/",3,"","帮助；帮忙","Bisa bantu saya angkat koper ini?","能帮我提一下这个行李箱吗？"],
+    [92,"maaf","n.","/ma.af/",3,"","抱歉；对不起","Maaf, saya datang sedikit terlambat.","抱歉，我来晚了一点。"],
+    [93,"terima kasih","phr.","/tə.ri.ma ka.sih/",3,"makasih","谢谢","Terima kasih banyak atas bantuannya.","非常感谢您的帮助。"],
+    [94,"tolong","v.","/to.loŋ/",3,"","请（帮忙）；救命","Tolong buka jendela di sebelah sana.","请打开那边的窗户。"],
+    [95,"coba","v.","/tʃo.ba/",3,"","尝试；试一下","Coba makan sate ayam ini dulu.","先尝尝这个鸡肉沙爹。"],
+    [96,"pilih","v.","/pi.lih/",3,"","选择；挑选","Silakan pilih menu favorit Anda.","请选择您最喜欢的菜品。"],
+    [97,"janji","n.","/dʒan.dʒi/",3,"","承诺；约定","Jangan lupa janji kita nanti sore.","别忘了我们今天下午的约定。"],
+    [98,"masalah","n.","/ma.sa.lah/",3,"","问题；麻烦","Tidak ada masalah, semuanya lancar.","没问题，一切顺利。"],
+    [99,"penting","adj.","/pən.tiŋ/",3,"","重要的","Dokumen ini sangat penting untuk rapat.","这份文件对会议非常重要。"],
+    [100,"benar","adj.","/bə.nar/",3,"bener","正确的；真的","Jawaban kamu sudah benar semua.","你的回答全都正确。"],
+
+    // --- 4: 时间方位 (101-125) ---
+    [101,"sekarang","n.","/sə.ka.raŋ/",4,"","现在；目前","Sekarang sudah jam sepuluh malam.","现在已经晚上十点了。"],
+    [102,"hari","n.","/ha.ri/",4,"","天；日子","Hari ini cuaca sangat cerah.","今天天气非常晴朗。"],
+    [103,"besok","n.","/be.sok/",4,"","明天","Besok pagi saya ada jadwal olahraga.","明天早上我有运动计划。"],
+    [104,"kemarin","n.","/kə.ma.rin/",4,"","昨天","Kemarin hujan turun sepanjang sore.","昨天整个下午都在下雨。"],
+    [105,"nanti","n.","/nan.ti/",4,"","待会儿；以后","Nanti malam kita makan bersama di mall.","今晚我们一起去商场吃饭。"],
+    [106,"pagi","n.","/pa.gi/",4,"","早上；上午","Selamat pagi, bagaimana kabar Anda?","早上好，您近况如何？"],
+    [107,"siang","n.","/si.aŋ/",4,"","中午；白天","Sudah jam dua belas, ayo makan siang.","已经十二点了，去吃午饭吧。"],
+    [108,"sore","n.","/so.re/",4,"","下午；傍晚","Saya suka lari sore di taman.","我喜欢下午在公园跑步。"],
+    [109,"malam","n.","/ma.lam/",4,"malem","晚上；夜晚","Selamat malam, silakan beristirahat.","晚安，请好好休息。"],
+    [110,"minggu","n.","/miŋ.gu/",4,"","星期；周日","Minggu depan saya mau liburan ke Bali.","下周我想去巴厘岛度假。"],
+    [111,"bulan","n.","/bu.lan/",4,"","月；月亮","Bulan ini jadwal kerja sangat padat.","这个月的工作安排非常满。"],
+    [112,"tahun","n.","/ta.hun/",4,"","年；岁","Saya sudah tinggal di sini dua tahun.","我在这里已经住了两年了。"],
+    [113,"jam","n.","/dʒam/",4,"","点钟；小时；手表","Perjalanan ke bandara sekitar satu jam.","去机场的路程大约一小时。"],
+    [114,"waktu","n.","/wak.tu/",4,"","时间；时候","Terima kasih sudah meluangkan waktu.","谢谢您抽出时间。"],
+    [115,"sudah","adv.","/su.dah/",4,"udah","已经；好了","Saya sudah makan siang tadi.","我刚才已经吃过午饭了。"],
+    [116,"belum","adv.","/bə.lum/",4,"blom","还没；尚未","Dia belum sampai di kantor.","他还没到办公室。"],
+    [117,"sedang","adv.","/sə.daŋ/",4,"lagi","正在；中等","Kami sedang rapat di ruangan atas.","我们正在楼上的房间开会。"],
+    [118,"akan","adv.","/a.kan/",4,"bakal","将要；会","Kereta akan berangkat tepat waktu.","火车将会准点发车。"],
+    [119,"sini","n.","/si.ni/",4,"","这里","Silakan taruh tas Anda di sini.","请把您的包放在这里。"],
+    [120,"sana","n.","/sa.na/",4,"","那里","Tempat parkir mobil ada di sana.","汽车停车场在那边。"],
+    [121,"atas","n.","/a.tas/",4,"","上面；上方","Kunci mobil ada di atas meja.","车钥匙在桌子上。"],
+    [122,"bawah","n.","/ba.wah/",4,"","下面；下方","Sepatu itu ada di bawah kursi.","那双鞋在椅子下面。"],
+    [123,"depan","n.","/də.pan/",4,"","前面；前方","Taksi sudah menunggu di depan lobi.","出租车已经在大堂前面等着了。"],
+    [124,"belakang","n.","/bə.la.kaŋ/",4,"","后面；背后","Taman kecil ada di belakang rumah.","小公园在房子后面。"],
+    [125,"dekat","adj.","/də.kat/",4,"deket","近；靠近","Hotel kami sangat dekat dari stasiun.","我们的酒店离车站非常近。"],
+
+    // --- 5: 程度状态 (126-150) ---
+    [126,"besar","adj.","/bə.sar/",5,"gede","大；巨大","Kamar hotel ini sangat besar dan nyaman.","这间酒店房间很大很舒适。"],
+    [127,"kecil","adj.","/kə.tʃil/",5,"","小；幼小","Ada kafe kecil di sebelah kantor.","办公室旁边有一家小咖啡馆。"],
+    [128,"bagus","adj.","/ba.gus/",5,"","好；优秀；漂亮","Hasil kerja tim kita sangat bagus.","我们团队的工作成果非常好。"],
+    [129,"baru","adj.","/ba.ru/",5,"","新的；刚刚","Dia baru beli sepatu warna putih.","他刚买了一双白色的鞋子。"],
+    [130,"lama","adj.","/la.ma/",5,"","久的；旧的","Maaf membuat Anda menunggu lama.","抱歉让您久等了。"],
+    [131,"cepat","adj.","/tʃə.pat/",5,"cepet","快；迅速","Kereta cepat Jakarta-Bandung sangat nyaman.","雅万高铁非常舒适。"],
+    [132,"lambat","adj.","/lam.bat/",5,"lelet","慢；迟缓","Hari ini jalan macet, mobil jalan lambat.","今天堵车，汽车开得很慢。"],
+    [133,"panas","adj.","/pa.nas/",5,"","热；烫","Siang ini cuaca di Jakarta sangat panas.","今天中午雅加达的天气很热。"],
+    [134,"dingin","adj.","/di.ŋin/",5,"","冷；凉","Saya mau pesan es teh dingin satu.","我要点一杯冰茶。"],
+    [135,"tinggi","adj.","/tiŋ.gi/",5,"","高的；高大","Gedung di pusat kota sangat tinggi.","市中心的大楼非常高。"],
+    [136,"panjang","adj.","/pan.dʒaŋ/",5,"","长的","Antrean di kasir hari ini cukup panjang.","今天收银台的队伍相当长。"],
+    [137,"mudah","adj.","/mu.dah/",5,"gampang","容易的；简单","Bahasa Indonesia cukup mudah dipelajari.","印尼语学起来相当容易。"],
+    [138,"sulit","adj.","/su.lit/",5,"susah","困难的；难","Tugas ini agak sulit, tapi jangan menyerah.","这个任务有点难，但别放弃。"],
+    [139,"jauh","adj.","/dʒa.uh/",5,"","远的；遥远","Bandara cukup jauh dari rumah kami.","机场离我们家相当远。"],
+    [140,"sibuk","adj.","/si.buk/",5,"","忙；忙碌","Minggu ini dia sangat sibuk di kantor.","这周他在办公室非常忙。"],
+    [141,"capek","adj.","/tʃa.pɛk/",5,"lelah","累；疲惫","Setelah kerja seharian, badan terasa capek.","工作一整天后，身体感觉很累。"],
+    [142,"sakit","adj.","/sa.kit/",5,"","生病；疼痛","Kepala saya agak sakit hari ini.","我今天头有点痛。"],
+    [143,"sehat","adj.","/se.hat/",5,"","健康的","Semoga keluarga Anda selalu sehat.","祝您家人永远健康。"],
+    [144,"senang","adj.","/sə.naŋ/",5,"","高兴；开心","Saya sangat senang berkenalan dengan Anda.","很高兴认识您。"],
+    [145,"takut","adj.","/ta.kut/",5,"","害怕；担心","Jangan takut salah saat bicara bahasa baru.","说一门新语言时不要怕出错。"],
+    [146,"lapar","adj.","/la.par/",5,"laper","饿；饥饿","Perut saya sudah lapar, ayo makan.","我肚子饿了，走吧去吃饭。"],
+    [147,"haus","adj.","/ha.us/",5,"","口渴","Cuaca panas bikin saya cepat haus.","大热天让我很快口渴。"],
+    [148,"penuh","adj.","/pə.nuh/",5,"","满的；充满","Restoran itu selalu penuh saat jam makan siang.","那家餐厅午饭时间总是客满。"],
+    [149,"kosong","adj.","/ko.soŋ/",5,"","空的；空闲","Apakah kursi di sebelah ini kosong?","旁边这个座位空着吗？"],
+    [150,"sama","adj.","/sa.ma/",5,"","相同；一样","Baju kita punya warna yang sama.","我们的衣服颜色是一样的。"],
+
+    // --- 6: 出行餐饮 (151-175) ---
+    [151,"jalan","n.","/dʒa.lan/",6,"","路；街道；走","Jalan menuju bandara hari ini lancar.","今天去机场的路很顺畅。"],
+    [152,"mobil","n.","/mo.bil/",6,"","汽车；轿车","Kami menyewa mobil untuk keliling kota.","我们租了一辆车在城里逛。"],
+    [153,"motor","n.","/mo.tor/",6,"","摩托车","Banyak orang naik motor ke kantor.","很多人骑摩托车去上班。"],
+    [154,"kereta","n.","/kə.re.ta/",6,"","火车；列车","Stasiun kereta ada di dekat sini.","火车站就在这附近。"],
+    [155,"pesawat","n.","/pə.sa.wat/",6,"","飞机","Pesawat kami mendarat tepat waktu.","我们的飞机准时降落了。"],
+    [156,"bandara","n.","/ban.da.ra/",6,"","机场","Kita harus sampai di bandara dua jam sebelum berangkat.","我们必须在出发前两小时到达机场。"],
+    [157,"stasiun","n.","/sta.si.un/",6,"","车站","Saya tunggu kamu di depan stasiun.","我在车站前面等你。"],
+    [158,"hotel","n.","/ho.tel/",6,"","酒店；宾馆","Hotel ini punya pelayanan yang sangat ramah.","这家酒店的服务非常热情。"],
+    [159,"tiket","n.","/ti.ket/",6,"","票；车票；机票","Saya sudah beli tiket kereta secara online.","我已经在网上买好了火车票。"],
+    [160,"macet","adj.","/ma.tʃət/",6,"","堵车；拥堵","Sore ini jalan di Jakarta sangat macet.","今天下午雅加达的交通非常堵。"],
+    [161,"kiri","n.","/ki.ri/",6,"","左边；左侧","Tolong belok kiri di depan sana.","请在前面那边左转。"],
+    [162,"kanan","n.","/ka.nan/",6,"","右边；右侧","Toko kopi itu ada di sebelah kanan.","那家咖啡店在右边。"],
+    [163,"lurus","adv.","/lu.rus/",6,"","直走；笔直","Jalan lurus saja sekitar seratus meter.","一直往前走大约一百米。"],
+    [164,"nasi","n.","/na.si/",6,"","米饭","Saya mau pesan nasi goreng dan telur.","我要点一份炒饭和鸡蛋。"],
+    [165,"ayam","n.","/a.jam/",6,"","鸡；鸡肉","Sate ayam di warung ini enak sekali.","这家小餐馆的鸡肉沙爹非常好吃。"],
+    [166,"ikan","n.","/i.kan/",6,"","鱼；鱼肉","Ikan bakar ini terasa sangat segar.","这条烤鱼尝起来非常新鲜。"],
+    [167,"sayur","n.","/sa.jur/",6,"","蔬菜","Makan sayur setiap hari sangat sehat.","每天吃蔬菜非常健康。"],
+    [168,"kopi","n.","/ko.pi/",6,"","咖啡","Es kopi susu gula aren sangat populer.","棕榈糖冰拿铁非常受欢迎。"],
+    [169,"teh","n.","/tɛh/",6,"","茶","Saya lebih suka teh hangat tanpa gula.","我更喜欢不加糖的热茶。"],
+    [170,"enak","adj.","/e.nak/",6,"","好吃；美味；舒服","Masakan Padang ini rasanya enak sekali.","这道巴东菜味道太好吃了。"],
+    [171,"pedas","adj.","/pə.das/",6,"pedes","辣的","Jangan pakai sambal, saya tidak makan pedas.","别放辣椒酱，我不吃辣。"],
+    [172,"manis","adj.","/ma.nis/",6,"","甜的","Mangga ini sangat manis dan segar.","这个芒果又甜又新鲜。"],
+    [173,"mahal","adj.","/ma.hal/",6,"","贵的；昂贵","Harga hotel saat liburan cukup mahal.","假期期间酒店价格相当贵。"],
+    [174,"murah","adj.","/mu.rah/",6,"","便宜的","Makanan di sini enak dan harganya murah.","这里的食物好吃又便宜。"],
+    [175,"pesan","v.","/pə.san/",6,"pesen","点餐；预订；留言","Permisi mas, saya mau pesan makanan.","打扰一下小哥，我要点餐。"],
+
+    // --- 7: 雅加达口语 (176-200) ---
+    [176,"tidak","adv.","/ti.dak/",7,"nggak / gak","不；没有（否定动词/形容词）","Saya nggak makan pedas hari ini.","我今天不吃辣。"],
+    [177,"bukan","adv.","/bu.kan/",7,"","不是（否定名词）","Itu bukan tas saya, tas saya warna hitam.","那不是我的包，我的包是黑色的。"],
+    [178,"bagaimana","pron.","/ba.gai.ma.na/",7,"gimana","怎么样；如何","Gimana kabar kamu minggu ini?","你这周怎么样？"],
+    [179,"mengapa","pron.","/mə.ŋa.pa/",7,"kenapa","为什么","Kenapa kamu terlihat sangat capek?","你为什么看起来这么累？"],
+    [180,"saja","adv.","/sa.dʒa/",7,"aja","而已；就；随便","Satu gelas air putih aja, terima kasih.","只要一杯白开水就好，谢谢。"],
+    [181,"sangat","adv.","/sa.ŋat/",7,"banget","非常；很","Cuaca hari ini panas banget!","今天天气太热了！"],
+    [182,"sedikit","adj.","/sə.di.kit/",7,"dikit","一点点；少","Saya bisa bahasa Indonesia dikit-dikit.","我会一点点印尼语。"],
+    [183,"mau","v.","/ma.u/",7,"","想；要；打算","Kamu mau ikut makan bareng kita?","你想跟我们一起去吃饭吗？"],
+    [184,"bisa","v.","/bi.sa/",7,"","能；可以；会","Bisa minta tolong kirim foto tadi?","能帮忙发一下刚才的照片吗？"],
+    [185,"harus","adv.","/ha.rus/",7,"mesti","必须；应该","Kita harus berangkat sekarang supaya nggak macet.","我们现在必须出发以免堵车。"],
+    [186,"boleh","v.","/bo.leh/",7,"","可以；允许","Boleh saya duduk di sebelah sini?","我可以坐在这边吗？"],
+    [187,"santai","adj.","/san.tai/",7,"","放松；悠闲；别急","Santai aja, kita nggak buru-buru.","放轻松就好，我们不赶时间。"],
+    [188,"mantap","adj.","/man.tap/",7,"","棒极了；给力；地道","Kopi di kafe ini rasanya mantap banget!","这家咖啡馆的咖啡味道绝了！"],
+    [189,"bikin","v.","/bi.kin/",7,"membuat","做；使；导致（口语）","Macet parah bikin saya terlambat ke kantor.","严重堵车害我上班迟到了。"],
+    [190,"kasih","v.","/ka.sih/",7,"beri","给（口语）","Tolong kasih saya satu porsi lagi.","请再给我来一份。"],
+    [191,"pakai","v.","/pa.kai/",7,"pake","用；穿；戴","Hari ini bayar pake kartu aja.","今天直接刷卡付款吧。"],
+    [192,"ketemu","v.","/kə.tə.mu/",7,"bertemu","见面；遇到（口语）","Nanti sore kita ketemu di lobi mall.","今天下午我们在商场大堂见。"],
+    [193,"bareng","adv.","/ba.rəŋ/",7,"bersama","一起（口语）","Ayo kita pulang bareng naik taksi.","我们一起打车回家吧。"],
+    [194,"dulu","adv.","/du.lu/",7,"","先；以前","Tunggu di sini dulu, saya ke kasir sebentar.","先在这儿等一下，我去收银台一趟。"],
+    [195,"terus","adv.","/tə.rus/",7,"","然后；一直；继续","Habis makan, terus kita jalan ke taman.","吃完饭，然后我们去公园散步。"],
+    [196,"lumayan","adj.","/lu.ma.jan/",7,"","还不错；相当","Harga baju ini lumayan murah.","这件衣服价格还挺便宜的。"],
+    [197,"kayaknya","adv.","/ka.jak.ɲa/",7,"sepertinya","好像；看起来（口语）","Kayaknya sore ini bakal hujan deras.","看起来今天下午要下大雨。"],
+    [198,"nggak apa-apa","phr.","/ŋgak a.pa a.pa/",7,"tidak apa-apa","没关系；没事","Nggak apa-apa, santai aja.","没关系，放轻松。"],
+    [199,"serius","adj.","/sə.ri.us/",7,"","认真的；真的吗","Serius? Harga tiketnya murah banget!","真的吗？票价也太便宜了！"],
+    [200,"siap","adj.","/si.ap/",7,"","准备好了；收到","Siap! Saya akan kirim dokumennya sekarang.","收到！我现在就把文件发过去。"]
+  ];
+
+  var BASE_WORDS = RAW_WORDS.map(function(r) {
+    return {
+      id: r[0], w: r[1], pos: r[2], ipa: r[3], cat: CATS[r[4]],
+      slang: r[5], m: r[6], ex: r[7], zh: r[8]
+    };
+  });
+
+  // =========================================================================
+  // 2. 例句全覆盖辅助词典（覆盖全部 200 条例句中所有非 BASE_WORDS 词汇）
+  // =========================================================================
+  var AUX_DICT = {
+    "di":"[prep.] 在（地点）","ke":"[prep.] 去；向","dari":"[prep.] 从；来自","pada":"[prep.] 在（时间/对象）","oleh":"[prep.] 被；由",
+    "dengan":"[prep.] 用；和…一起","untuk":"[prep.] 为了；给","untukmu":"[phr.] 给你；适合你","tentang":"[prep.] 关于","tanpa":"[prep.] 没有；不带",
+    "sejak":"[prep.] 自从","sampai":"[prep./v.] 直到；到达","sebelum":"[prep.] 在…之前","setelah":"[prep.] 在…之后","sambil":"[conj.] 一边…一边",
+    "yang":"[pron.] …的（关系代词）","dan":"[conj.] 和；与","atau":"[conj.] 或者","tapi":"[conj.] 但是","karena":"[conj.] 因为",
+    "kalau":"[conj.] 如果；要是","supaya":"[conj.] 以便；为了","saat":"[n./conj.] 当…时；时刻","atas":"[prep./n.] 在…之上；关于",
+    "apa":"[pron.] 什么","apakah":"[adv.] 是否；…吗","siapa":"[pron.] 谁","berapa":"[pron.] 多少；几","ini":"[pron.] 这；这个","itu":"[pron.] 那；那个",
+    "jangan":"[adv.] 不要；别","ada":"[v.] 有；在","adalah":"[v.] 是（判断动词）","semua":"[pron.] 全部；所有","semuanya":"[pron.] 全部；一切",
+    "setiap":"[det.] 每；每个","banyak":"[adj.] 多；许多","lebih":"[adv.] 更；更加","terlalu":"[adv.] 太；过于","cukup":"[adv.] 足够；相当",
+    "sekali":"[adv.] 非常；一次","agak":"[adv.] 有点；稍微","pasti":"[adv.] 一定；肯定","selalu":"[adv.] 总是；一直","sering":"[adv.] 经常",
+    "masih":"[adv.] 仍然；还","hampir":"[adv.] 几乎；快要","habis":"[adj./v.] 用完；结束后","lagi":"[adv.] 再；又；正在","tadi":"[adv.] 刚才",
+    "sekitar":"[prep.] 大约；周围","secara":"[adv.] 以…方式","tetap":"[adv.] 保持；依然","sebentar":"[adv.] 一会儿；稍等",
+    "satu":"[num.] 一 (1)","dua":"[num.] 二 (2)","tiga":"[num.] 三 (3)","enam":"[num.] 六 (6)","tujuh":"[num.] 七 (7)",
+    "delapan":"[num.] 八 (8)","sembilan":"[num.] 九 (9)","sepuluh":"[num.] 十 (10)","belas":"[num.] 十几（dua belas=12）","seratus":"[num.] 一百 (100)",
+    "kali":"[n.] 次；倍","lembar":"[n.] 张（量词）","porsi":"[n.] 份（量词）","gelas":"[n.] 杯子","meter":"[n.] 米",
+    "anda":"[pron.] 您","mas":"[n.] 小哥；先生","permisi":"[interj.] 打扰一下","silakan":"[adv.] 请","mari":"[part.] 来吧；让我们","ayo":"[part.] 走吧；来吧",
+    "selamat":"[interj.] 祝贺；平安（selamat pagi=早上好）","semoga":"[adv.] 希望；祝愿",
+    "kegiatan":"[n.] 活动","perusahaan":"[n.] 公司","teknologi":"[n.] 科技","bahasa":"[n.] 语言","indonesia":"[n.] 印尼",
+    "matematika":"[n.] 数学","sabar":"[adj.] 耐心","buah":"[n.] 水果","kartu":"[n.] 卡","kredit":"[n.] 信用（kartu kredit=信用卡）",
+    "foto":"[n.] 照片","musik":"[n.] 音乐","suka":"[v.] 喜欢","lengkap":"[adj.] 完整的","duduk":"[v.] 坐",
+    "ruangan":"[n.] 房间；空间","paket":"[n.] 包裹","email":"[n.] 电子邮件","mobilnya":"[n.] 他的/她的车","jaket":"[n.] 外套",
+    "rapi":"[adj.] 整洁的","ketuk":"[v.] 敲；叩","udara":"[n.] 空气","segar":"[adj.] 新鲜；清爽","sebelah":"[n.] 旁边",
+    "menarik":"[adj.] 有趣；吸引人","dibaca":"[v.] 被阅读","baterai":"[n.] 电池；电量","rajin":"[adj.] 勤奋的","menabung":"[v.] 存钱",
+    "warna":"[n.] 颜色","cocok":"[adj.] 合适；相配","lepas":"[v.] 脱掉","muat":"[v.] 装得下","barang":"[n.] 物品；东西",
+    "bawa":"[v.] 带；携带","putih":"[adj.] 白色的","hitam":"[adj.] 黑色的","kesehatan":"[n.] 健康","baik":"[adj.] 好；有益",
+    "daerah":"[n.] 地区；区域","padam":"[v./adj.] 熄灭；停电","matikan":"[v.] 关掉","pinjam":"[v.] 借","perlu":"[v.] 需要",
+    "tanda":"[n.] 记号（tanda tangan=签名）","tangan":"[n.] 手","tradisional":"[adj.] 传统的","jaga":"[v.] 保持；照顾","lingkungan":"[n.] 环境",
+    "dicuci":"[v.] 被洗","cuaca":"[n.] 天气","mendung":"[adj.] 阴天；多云","berasal":"[v.] 来自","bantuanmu":"[n.] 你的帮助",
+    "bantuannya":"[n.] 您的/他的帮助","sekantor":"[adj.] 同办公室的","tinggal":"[v.] 住；居住","jakarta":"[n.] 雅加达","barat":"[n.] 西；西部",
+    "bermain":"[v.] 玩；踢球","sepak":"[v.] 踢（sepak bola=足球）","bola":"[n.] 球","susu":"[n.] 牛奶","kuliah":"[n./v.] 大学；上大学",
+    "akhir":"[n.] 末尾（akhir pekan=周末）","pekan":"[n.] 周；星期","berkumpul":"[v.] 聚集；聚会","koran":"[n.] 报纸","berangkat":"[v.] 出发",
+    "anak-anak":"[n.] 孩子们","taman":"[n.] 公园","perempuan":"[n.] 女性；女","bandung":"[n.] 万隆","ramah":"[adj.] 友好的；热情的",
+    "menyarankan":"[v.] 建议","istirahat":"[v./n.] 休息","beristirahat":"[v.] 休息","mengatur":"[v.] 指挥；安排","lalu":"[v.] 经过（lalu lintas=交通）",
+    "lintas":"[v.] 穿过（lalu lintas=交通）","sambut":"[v.] 迎接","luar":"[n.] 外面（luar kota=外地）","kepulauan":"[n.] 群岛","ramai":"[adj.] 热闹",
+    "pusat":"[n.] 中心","roti":"[n.] 面包","terkenal":"[adj.] 著名的","dieja":"[v.] 被拼写","lucu":"[adj.] 好笑；有趣",
+    "lancar":"[adj.] 流利；顺畅","pertanyaan":"[n.] 问题；提问","jujur":"[adj.] 诚实；如实","rumus":"[n.] 公式","pelan":"[adv.] 慢慢地",
+    "hal":"[n.] 事情","berbeda":"[adj.] 不同的","terlambat":"[adj.] 迟到","alamatnya":"[n.] 那个/他的地址","maksud":"[n.] 意思；意图",
+    "ide":"[n.] 主意；想法","rencana":"[n.] 计划","angkat":"[v.] 提；举起","koper":"[n.] 行李箱","sate":"[n.] 沙爹烤串",
+    "menu":"[n.] 菜单；菜品","favorit":"[adj.] 最喜欢的","dokumen":"[n.] 文件","dokumennya":"[n.] 那份文件","jawaban":"[n.] 回答；答案",
+    "cerah":"[adj.] 晴朗","jadwal":"[n.] 日程；计划","olahraga":"[n./v.] 运动","hujan":"[n./v.] 雨；下雨","turun":"[v.] 落下；下降",
+    "sepanjang":"[prep.] 整个…期间","mall":"[n.] 商场","kabar":"[n.] 消息；近况","lari":"[v.] 跑；跑步","liburan":"[n./v.] 度假；假期",
+    "bali":"[n.] 巴厘岛","depan":"[adj.] 下一个（minggu depan=下周）","padat":"[adj.] 满的；密集的","perjalanan":"[n.] 路程；旅程","meluangkan":"[v.] 抽出（时间）",
+    "tepat":"[adj./adv.] 准时；准确","taruh":"[v.] 放；放置","tempat":"[n.] 地方","parkir":"[n./v.] 停车","taksi":"[n.] 出租车",
+    "menunggu":"[v.] 等待","lobi":"[n.] 大堂","nyaman":"[adj.] 舒适的","kafe":"[n.] 咖啡馆","hasil":"[n.] 成果；结果",
+    "tim":"[n.] 团队","membuat":"[v.] 使；让","jakarta-bandung":"[n.] 雅加达-万隆","es":"[n.] 冰","antrean":"[n.] 队伍；排队",
+    "kasir":"[n.] 收银台","dipelajari":"[v.] 被学习","tugas":"[n.] 任务","menyerah":"[v.] 放弃","seharian":"[adv.] 一整天",
+    "badan":"[n.] 身体","terasa":"[v.] 感觉起来","kepala":"[n.] 头","berkenalan":"[v.] 结识","salah":"[adj.] 错误的",
+    "perut":"[n.] 肚子","restoran":"[n.] 餐厅","punya":"[v.] 有；拥有","menuju":"[v.] 前往","menyewa":"[v.] 租",
+    "keliling":"[v.] 环绕；四处逛","naik":"[v.] 乘坐；骑","mendarat":"[v.] 降落","pelayanan":"[n.] 服务","online":"[adv.] 在线；网上",
+    "belok":"[v.] 转弯","goreng":"[adj./v.] 炒；炸","telur":"[n.] 鸡蛋","warung":"[n.] 小餐馆","bakar":"[adj./v.] 烤",
+    "gula":"[n.] 糖","aren":"[n.] 棕榈糖","populer":"[adj.] 流行的","hangat":"[adj.] 温热的","masakan":"[n.] 菜肴",
+    "padang":"[n.] 巴东","rasanya":"[n.] 味道；感觉","sambal":"[n.] 辣椒酱","mangga":"[n.] 芒果","harga":"[n.] 价格",
+    "harganya":"[n.] 它的价格","makanan":"[n.] 食物","terlihat":"[v.] 看起来","dikit-dikit":"[adv.] 一点点","ikut":"[v.] 一起；参加",
+    "minta":"[v.] 请求；要","buru-buru":"[adv.] 匆忙；赶时间","parah":"[adj.] 严重的","deras":"[adj.] 倾盆的（雨大）","tiketnya":"[n.] 它的票价",
+    "nggak":"[adv.] 不（口语）","aja":"[adv.] 就；而已（口语）","banget":"[adv.] 非常（口语）","bakal":"[adv.] 将会（口语）","pake":"[v.] 用（口语）"
+  };
+
+  // =========================================================================
+  // 3. 状态管理 & 跨版本 localStorage 自动合并
+  // =========================================================================
+  var STORAGE_KEY = "id_vocab_pro_v6";
+  var LEGACY_KEYS = ["id_vocab_pro_v5", "id_vocab_pro_v4", "id_vocab_pro_v3", "id_vocab_pro_v2", "id_vocab_learner_v1"];
+  var EBBINGHAUS_INTERVALS = [1, 2, 4, 7, 15];
+
+  var state = {
+    mode: "learn", // learn | recall | quiz
+    day: 1,
+    cat: "全部",
+    perDay: 20,
+    speed: 1.0,
+    blind: false,
+    looping: false,
+    loopTimer: null,
+    loopIdx: 0,
+    search: "",
+    statusMap: {}, // key = word.toLowerCase() -> "review" | "mastered"
+    customWords: [], // [{ id, w, pos, ipa, cat, slang, m, ex, zh, addedDay, source }]
+    testScope: {
+      preset: "range_unmastered", // range_unmastered | ebbinghaus | review_only | custom
+      fromDay: 1,
+      toDay: 1,
+      onlyUnmastered: true,
+      shuffled: false
+    },
+    recallPool: [],
+    recallIdx: 0,
+    recallRevealed: false,
+    recallHideIpa: false,
+    quizPool: [],
+    quizIdx: 0,
+    quizAnswered: null,
+    quizScore: 0,
+    quizTotal: 0,
+    activeLookup: null
+  };
+
+  function wordKey(w) {
+    return String(w || "").trim().toLowerCase();
+  }
+
+  function getStatus(item) {
+    if (!item) return "none";
+    return state.statusMap[wordKey(item.w)] || state.statusMap[item.id] || "none";
+  }
+
+  function setStatus(item, st) {
+    var k = wordKey(item.w);
+    if (st === "none") {
+      delete state.statusMap[k];
+      delete state.statusMap[item.id];
+    } else {
+      state.statusMap[k] = st;
+    }
+    saveState();
+  }
+
+  function getTotalDays() {
+    return Math.max(1, Math.ceil(BASE_WORDS.length / state.perDay));
+  }
+
+  function getAllWords() {
+    return BASE_WORDS.concat(state.customWords);
+  }
+
+  function getPlannedWordsForDay(d) {
+    var start = (d - 1) * state.perDay;
+    return BASE_WORDS.slice(start, start + state.perDay);
+  }
+
+  function getExtraWordsForDay(d) {
+    return state.customWords.filter(function(item) {
+      return (parseInt(item.addedDay, 10) || 1) === d;
+    });
+  }
+
+  function getWordsInDayRange(fromD, toD) {
+    var list = [];
+    for (var d = fromD; d <= toD; d++) {
+      list = list.concat(getPlannedWordsForDay(d));
+      list = list.concat(getExtraWordsForDay(d));
+    }
+    return list;
+  }
+
+  function getEbbinghausPlan(currentDay) {
+    var plan = [];
+    for (var i = 0; i < EBBINGHAUS_INTERVALS.length; i++) {
+      var gap = EBBINGHAUS_INTERVALS[i];
+      var targetDay = currentDay - gap;
+      if (targetDay >= 1) {
+        var dayWords = getPlannedWordsForDay(targetDay).concat(getExtraWordsForDay(targetDay));
+        var unmastered = dayWords.filter(function(item) { return getStatus(item) !== "mastered"; });
+        plan.push({
+          targetDay: targetDay,
+          gap: gap,
+          totalCount: dayWords.length,
+          unmasteredCount: unmastered.length,
+          words: dayWords,
+          unmasteredWords: unmastered
+        });
+      }
+    }
+    return plan;
+  }
+
+  function getEbbinghausDueWords(currentDay, onlyUnmastered) {
+    var plan = getEbbinghausPlan(currentDay);
+    var res = [];
+    var seen = {};
+    for (var i = 0; i < plan.length; i++) {
+      var arr = onlyUnmastered ? plan[i].unmasteredWords : plan[i].words;
+      for (var j = 0; j < arr.length; j++) {
+        var k = wordKey(arr[j].w);
+        if (!seen[k]) {
+          seen[k] = true;
+          res.push(arr[j]);
+        }
+      }
+    }
+    return res;
+  }
+
+  function loadState() {
+    try {
+      var mergedStatus = {};
+      var mergedCustom = [];
+      var seenCustom = {};
+
+      LEGACY_KEYS.forEach(function(k) {
+        var raw = localStorage.getItem(k);
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.statusMap) {
+          for (var sk in parsed.statusMap) {
+            if (Object.prototype.hasOwnProperty.call(parsed.statusMap, sk)) {
+              mergedStatus[sk] = parsed.statusMap[sk];
+            }
+          }
+        }
+        if (parsed && Array.isArray(parsed.customWords)) {
+          parsed.customWords.forEach(function(cw) {
+            var wStr = cw.w || cw.word;
+            if (wStr && !seenCustom[wordKey(wStr)]) {
+              seenCustom[wordKey(wStr)] = true;
+              mergedCustom.push({
+                id: cw.id || ("c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+                w: wStr,
+                pos: cw.pos || "v./n.",
+                ipa: cw.ipa || "",
+                cat: "扩展生词",
+                slang: cw.slang || "",
+                m: cw.m || cw.meaning || "扩展生词",
+                ex: cw.ex || cw.example || "",
+                zh: cw.zh || cw.exZh || "",
+                addedDay: parseInt(cw.addedDay, 10) || 1,
+                source: cw.source || "custom"
+              });
+            }
+          });
+        }
+      });
+
+      var curRaw = localStorage.getItem(STORAGE_KEY);
+      if (curRaw) {
+        var cur = JSON.parse(curRaw);
+        if (cur.perDay) state.perDay = parseInt(cur.perDay, 10) || 20;
+        if (cur.day) state.day = parseInt(cur.day, 10) || 1;
+        if (cur.speed) state.speed = Number(cur.speed) || 1.0;
+        state.statusMap = Object.assign(mergedStatus, cur.statusMap || {});
+        if (Array.isArray(cur.customWords)) {
+          cur.customWords.forEach(function(cw) {
+            if (cw && cw.w && !seenCustom[wordKey(cw.w)]) {
+              seenCustom[wordKey(cw.w)] = true;
+              mergedCustom.push(cw);
+            }
+          });
+        }
+        state.customWords = mergedCustom;
+      } else {
+        state.statusMap = mergedStatus;
+        state.customWords = mergedCustom;
+      }
+      state.testScope.toDay = state.day;
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        perDay: state.perDay,
+        day: state.day,
+        speed: state.speed,
+        statusMap: state.statusMap,
+        customWords: state.customWords
+      }));
+    } catch (e) {}
+  }
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove("show"); }, 2200);
+  }
+
+  // =========================================================================
+  // 4. 双引擎标准印尼语发音（云端女声 + 本地 id-ID 严格过滤马来语）
+  // =========================================================================
+  var activeAudio = null;
+  function speakText(text) {
+    if (!text) return;
+    var clean = String(text).replace(/[^\w\s'-]/g, " ").trim();
+    if (!clean) return;
+    var voiceSel = document.getElementById("voiceSelect");
+    var voiceVal = voiceSel ? voiceSel.value : "cloud";
+
+    if (activeAudio) {
+      try { activeAudio.pause(); } catch (e) {}
+      activeAudio = null;
+    }
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    if (voiceVal === "cloud") {
+      var url = "https://translate.google.com/translate_tts?ie=UTF-8&q=" +
+        encodeURIComponent(clean) + "&tl=id&client=tw-ob";
+      var audio = new Audio(url);
+      audio.playbackRate = state.speed;
+      activeAudio = audio;
+      var p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function() { speakLocal(clean); });
+      }
+    } else {
+      speakLocal(clean);
+    }
+  }
+
+  function speakLocal(text) {
+    if (!window.speechSynthesis) return;
+    try {
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "id-ID";
+      u.rate = state.speed;
+      var voices = window.speechSynthesis.getVoices() || [];
+      var idVoice = null;
+      for (var i = 0; i < voices.length; i++) {
+        var langLow = (voices[i].lang || "").toLowerCase();
+        var nameLow = (voices[i].name || "").toLowerCase();
+        if (langLow.indexOf("ms") === 0 || nameLow.indexOf("malay") !== -1) continue;
+        if (langLow.indexOf("id") === 0 || nameLow.indexOf("indones") !== -1) {
+          idVoice = voices[i];
+          break;
+        }
+      }
+      if (idVoice) u.voice = idVoice;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function initVoices() {
+    var sel = document.getElementById("voiceSelect");
+    if (sel) {
+      sel.innerHTML =
+        '<option value="cloud">☁️ 云端标准印尼语 (推荐)</option>' +
+        '<option value="local">📱 设备本地 id-ID 语音</option>';
+    }
+  }
+
+  // =========================================================================
+  // 5. 例句逐词点查（精准匹配 + 重叠词 + 后缀/前缀还原）
+  // =========================================================================
+  function stripPunct(raw) {
+    return String(raw || "").replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, "");
+  }
+
+  function formatClickableSentence(sentence) {
+    if (!sentence) return "";
+    return sentence.split(" ").map(function(part) {
+      var clean = stripPunct(part);
+      if (!clean) return escapeHtml(part);
+      return '<span class="tok-word" data-action="lookupToken" data-tok="' + escapeHtml(clean) + '">' + escapeHtml(part) + '</span>';
+    }).join(" ");
+  }
+
+  function findInBase(w) {
+    var target = wordKey(w);
+    for (var i = 0; i < BASE_WORDS.length; i++) {
+      if (wordKey(BASE_WORDS[i].w) === target) return BASE_WORDS[i];
+      if (BASE_WORDS[i].slang) {
+        var parts = BASE_WORDS[i].slang.toLowerCase().split("/");
+        for (var j = 0; j < parts.length; j++) {
+          if (parts[j].trim() === target) return BASE_WORDS[i];
+        }
+      }
+    }
+    return null;
+  }
+
+  function lookupToken(rawToken) {
+    var word = stripPunct(rawToken).toLowerCase();
+    if (!word) return;
+    speakText(word);
+
+    var foundBase = findInBase(word);
+    var auxMeaning = foundBase ? "" : (AUX_DICT[word] || "");
+    var morphNote = "";
+
+    // 3. 重叠词还原 (如 anak-anak -> anak)
+    if (!foundBase && !auxMeaning && word.indexOf("-") !== -1) {
+      var half = word.split("-")[0];
+      if (half.length >= 2) {
+        foundBase = findInBase(half);
+        if (foundBase) morphNote = "重叠词还原: " + word + " → " + foundBase.w;
+        else if (AUX_DICT[half]) { auxMeaning = AUX_DICT[half]; morphNote = "重叠词还原: " + word + " → " + half; }
+      }
+    }
+
+    // 4. 后缀还原 (-nya, -ku, -mu, -lah, -kah, -kan, -an, -i)
+    if (!foundBase && !auxMeaning) {
+      var sufStem = word.replace(/(nya|ku|mu|lah|kah|kan|an|i)$/, "");
+      if (sufStem.length >= 3 && sufStem !== word) {
+        foundBase = findInBase(sufStem);
+        if (foundBase) morphNote = "后缀还原: " + word + " → " + foundBase.w;
+        else if (AUX_DICT[sufStem]) { auxMeaning = AUX_DICT[sufStem]; morphNote = "后缀还原: " + word + " → " + sufStem; }
+      }
+    }
+
+    // 5. 前缀/前后缀还原 (meng-, meny-, men-, mem-, me-, ber-, ter-, di-, ke-, pe-, se-)
+    if (!foundBase && !auxMeaning) {
+      var preStem = word.replace(/^(meng|meny|men|mem|me|ber|ter|di|ke|pe|se)/, "").replace(/(kan|an|i|nya)$/, "");
+      if (preStem.length >= 3 && preStem !== word) {
+        foundBase = findInBase(preStem);
+        if (foundBase) morphNote = "词缀还原: " + word + " → " + foundBase.w;
+        else if (AUX_DICT[preStem]) { auxMeaning = AUX_DICT[preStem]; morphNote = "词缀还原: " + word + " → " + preStem; }
+      }
+    }
+
+    state.activeLookup = {
+      word: word,
+      foundBase: foundBase,
+      auxMeaning: auxMeaning
+    };
+
+    document.getElementById("luWord").textContent = word;
+    document.getElementById("luMorph").textContent = morphNote;
+
+    var actBox = document.getElementById("luActions");
+    if (foundBase) {
+      // 主词库已有词条（如 ibu）：仅提供标为需复习，不加入当天扩展生词
+      document.getElementById("luMeaning").innerHTML =
+        '<span style="color:var(--muted);font-size:12px;">[' + escapeHtml(foundBase.pos) + ']</span> ' + escapeHtml(foundBase.m);
+      actBox.innerHTML = '<button class="tool-btn primary" data-action="markReviewLookup">↻ 标为需复习</button>';
+    } else if (auxMeaning) {
+      document.getElementById("luMeaning").textContent = auxMeaning;
+      actBox.innerHTML = '<button class="tool-btn purple" data-action="quickAddFromExample">+ 加入当天生词本 (Day ' + state.day + ')</button>';
+    } else {
+      document.getElementById("luMeaning").textContent = "例句扩展词汇（可一键加入当天生词本）";
+      actBox.innerHTML = '<button class="tool-btn purple" data-action="quickAddFromExample">+ 加入当天生词本 (Day ' + state.day + ')</button>';
+    }
+
+    document.getElementById("wordLookupModal").classList.add("show");
+  }
+
+  // =========================================================================
+  // 6. 艾宾浩斯面板与天数/分类标签渲染
+  // =========================================================================
+  function renderEbbinghausPanel() {
+    var panel = document.getElementById("ebbinghausPanel");
+    if (!panel) return;
+    var plan = getEbbinghausPlan(state.day);
+
+    if (state.day === 1 || plan.length === 0) {
+      panel.innerHTML =
+        '<div class="eb-header">' +
+          '<div class="eb-title">📈 艾宾浩斯记忆曲线复习计划 (当前: Day 1)</div>' +
+        '</div>' +
+        '<div class="eb-note">Day 1 为首日新学，明天 (Day 2) 将自动开启艾宾浩斯第 1 轮复习（遵循 1、2、4、7、15 天遗忘曲线节点）。</div>';
+      return;
+    }
+
+    var totalUnmastered = 0;
+    var chipsHtml = plan.map(function(p) {
+      totalUnmastered += p.unmasteredCount;
+      var doneCls = p.unmasteredCount === 0 ? " done" : "";
+      var remText = p.unmasteredCount === 0 ? "已清零 ✓" : ("剩 " + p.unmasteredCount + " 词");
+      return '<span class="eb-chip' + doneCls + '" data-action="selectDay" data-day="' + p.targetDay + '">' +
+        'Day ' + p.targetDay + ' · ' + p.gap + '天前 <span class="eb-remain">' + remText + '</span>' +
+      '</span>';
+    }).join("");
+
+    panel.innerHTML =
+      '<div class="eb-header">' +
+        '<div class="eb-title">📈 艾宾浩斯记忆曲线复习计划 (当前: Day ' + state.day + ' · 待复习 ' + totalUnmastered + ' 词)</div>' +
+        '<div class="eb-actions">' +
+          '<button class="tool-btn primary" data-action="launchEbbinghausRecall">🔍 拼写自查今日曲线词</button>' +
+          '<button class="tool-btn purple" data-action="browseEbbinghausCards">📖 卡片浏览今日曲线词</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="eb-chips">' + chipsHtml + '</div>';
+  }
+
+  function renderTabs() {
+    var all = getAllWords();
+    document.getElementById("totalBadge").textContent = all.length + " 词";
+
+    var totalDays = getTotalDays();
+    if (state.day > totalDays) state.day = 1;
+
+    var dayHtml = "";
+    for (var d = 1; d <= totalDays; d++) {
+      var extraCount = getExtraWordsForDay(d).length;
+      var active = (state.cat === "全部" && !state.search && state.day === d) ? " active" : "";
+      dayHtml += '<button class="pill' + active + '" data-action="selectDay" data-day="' + d + '">Day ' + d + (extraCount > 0 ? ' (+' + extraCount + ')' : '') + '</button>';
+    }
+    document.getElementById("dayTabs").innerHTML = dayHtml;
+
+    var cats = ["全部", "需复习", "艾宾浩斯今日曲线"].concat(CATS).concat(["扩展生词"]);
+    document.getElementById("catTabs").innerHTML = cats.map(function(c) {
+      var extraCls = c === "需复习" ? " review-pill" : (c === "艾宾浩斯今日曲线" ? " eb-pill" : "");
+      var active = state.cat === c ? " active" : "";
+      var label = c === "需复习" ? "↻ 需复习" : (c === "艾宾浩斯今日曲线" ? "📈 今日曲线词" : (c === "扩展生词" ? "📌 扩展生词" : c));
+      return '<button class="pill' + extraCls + active + '" data-action="selectCat" data-cat="' + escapeHtml(c) + '">' + label + '</button>';
+    }).join("");
+
+    var revCount = 0;
+    var masCount = 0;
+    for (var i = 0; i < all.length; i++) {
+      var st = getStatus(all[i]);
+      if (st === "review") revCount++;
+      else if (st === "mastered") masCount++;
+    }
+    document.getElementById("statExtra").textContent = "📌 扩展生词: " + state.customWords.length;
+    document.getElementById("statReview").textContent = "↻ 需复习: " + revCount;
+    document.getElementById("statMastered").textContent = "★ 已掌握: " + masCount + "/" + all.length;
+  }
+
+  // =========================================================================
+  // 7. 卡片学习模式渲染
+  // =========================================================================
+  function renderCardHtml(item, idxInView) {
+    var st = getStatus(item);
+    var stLabel = st === "mastered" ? "★ 已掌握" : (st === "review" ? "↻ 需复习" : "☆ 未学");
+    var isExtra = !!item.addedDay;
+    var cardCls = "card" + (st !== "none" ? " " + st : "") + (isExtra ? " extra-card" : "");
+
+    var extraBadge = isExtra
+      ? '<span class="tag-extra-badge">📌 例句生词 · Day ' + item.addedDay + '</span>'
+      : '';
+
+    return '' +
+      '<div class="' + cardCls + '" data-loop-idx="' + idxInView + '">' +
+        '<div>' +
+          '<div class="card-top">' +
+            '<div class="word-title" data-action="speakWord" data-word="' + escapeHtml(item.w) + '">' +
+              '<span class="word-id">' + (isExtra ? '★' : ('#' + item.id)) + '</span>' +
+              '<span class="word-text">' + escapeHtml(item.w) + '</span>' +
+              '<span class="word-pos">' + escapeHtml(item.pos) + '</span>' +
+              '<span class="speak-icon">🔊</span>' +
+            '</div>' +
+            '<div class="card-top-right">' +
+              '<button class="status-btn ' + st + '" data-action="cycleStatus" data-word="' + escapeHtml(item.w) + '">' + stLabel + '</button>' +
+              (isExtra ? '<button class="del-btn" data-action="deleteCustomWord" data-id="' + escapeHtml(item.id) + '" title="删除该扩展生词">✕</button>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="meta-row">' +
+            (item.ipa ? '<span class="ipa">' + escapeHtml(item.ipa) + '</span>' : '') +
+            (item.slang ? '<span class="tag-slang" data-action="speakWord" data-word="' + escapeHtml(item.slang.split("/")[0].trim()) + '">💬 口语: ' + escapeHtml(item.slang) + '</span>' : '') +
+            extraBadge +
+            '<span class="tag-cat">' + escapeHtml(item.cat) + '</span>' +
+          '</div>' +
+          '<div class="meaning" data-action="revealCard">' + escapeHtml(item.m) + '</div>' +
+        '</div>' +
+        (item.ex ? (
+          '<div class="example-box">' +
+            '<div>' +
+              '<div class="ex-id">' + formatClickableSentence(item.ex) + '</div>' +
+              '<div class="ex-zh">' + escapeHtml(item.zh || "") + '</div>' +
+            '</div>' +
+            '<button class="tool-btn" data-action="speakSentence" data-ex="' + encodeURIComponent(item.ex) + '" title="朗读整句">🔊</button>' +
+          '</div>'
+        ) : '') +
+      '</div>';
+  }
+
+  function getCurrentLearnList() {
+    var all = getAllWords();
+    var q = state.search.trim().toLowerCase();
+    if (q) {
+      return all.filter(function(item) {
+        return item.w.toLowerCase().indexOf(q) !== -1 ||
+          (item.slang && item.slang.toLowerCase().indexOf(q) !== -1) ||
+          item.m.toLowerCase().indexOf(q) !== -1 ||
+          (item.ex && item.ex.toLowerCase().indexOf(q) !== -1);
+      });
+    }
+    if (state.cat === "需复习") {
+      return all.filter(function(item) { return getStatus(item) === "review"; });
+    }
+    if (state.cat === "艾宾浩斯今日曲线") {
+      return getEbbinghausDueWords(state.day, true);
+    }
+    if (state.cat === "扩展生词") {
+      return state.customWords.slice();
+    }
+    if (state.cat !== "全部") {
+      return all.filter(function(item) { return item.cat === state.cat; });
+    }
+    return getPlannedWordsForDay(state.day).concat(getExtraWordsForDay(state.day));
+  }
+
+  function renderLearnMode() {
+    var root = document.getElementById("mainContent");
+    var blindCls = state.blind ? " blind-active" : "";
+
+    if (!state.search.trim() && state.cat === "全部") {
+      var coreWords = getPlannedWordsForDay(state.day);
+      var extraWords = getExtraWordsForDay(state.day);
+      document.getElementById("viewTitle").textContent =
+        "Day " + state.day + " 学习任务（计划内 " + coreWords.length + " 词" + (extraWords.length ? (" + 扩展生词 " + extraWords.length + " 词") : "") + "）";
+
+      var html = '<div class="section-divider core"><span>📚 Day ' + state.day + ' 计划内核心词 (' + coreWords.length + ' 词)</span></div>';
+      html += '<div class="grid' + blindCls + '">' + coreWords.map(function(item, i) { return renderCardHtml(item, i); }).join("") + '</div>';
+
+      if (extraWords.length > 0) {
+        html += '<div class="section-divider extra"><span>✨ Day ' + state.day + ' 例句/自添扩展生词 (' + extraWords.length + ' 词)</span><span style="font-size:12px;font-weight:600;">独立标注，不占用初始词量</span></div>';
+        html += '<div class="grid' + blindCls + '">' + extraWords.map(function(item, i) { return renderCardHtml(item, coreWords.length + i); }).join("") + '</div>';
+      }
+      root.innerHTML = html;
+      return;
+    }
+
+    var list = getCurrentLearnList();
+    document.getElementById("viewTitle").textContent =
+      state.search.trim() ? ("搜索结果 (" + list.length + " 词)") :
+      (state.cat === "艾宾浩斯今日曲线" ? ("📈 Day " + state.day + " 艾宾浩斯今日待复习曲线词 (" + list.length + " 词)") : (state.cat + " (" + list.length + " 词)"));
+
+    if (!list.length) {
+      root.innerHTML = '<div style="text-align:center;padding:44px;color:var(--muted);background:#fff;border-radius:14px;border:1px solid var(--border);">当前筛选条件下暂无单词</div>';
+      return;
+    }
+
+    root.innerHTML = '<div class="grid' + blindCls + '">' + list.map(function(item, i) { return renderCardHtml(item, i); }).join("") + '</div>';
+  }
+
+  // =========================================================================
+  // 8. 自由范围自测池（拼写自查 & 四选一测验共用）
+  // =========================================================================
+  function buildTestPool() {
+    var sc = state.testScope;
+    var pool = [];
+
+    if (sc.preset === "ebbinghaus") {
+      pool = getEbbinghausDueWords(state.day, sc.onlyUnmastered);
+    } else if (sc.preset === "review_only") {
+      pool = getAllWords().filter(function(item) { return getStatus(item) === "review"; });
+    } else {
+      var f = Math.min(sc.fromDay, sc.toDay);
+      var t = Math.max(sc.fromDay, sc.toDay);
+      pool = getWordsInDayRange(f, t);
+      if (sc.onlyUnmastered) pool = pool.filter(function(item) { return getStatus(item) !== "mastered"; });
+    }
+
+    if (sc.shuffled && pool.length > 1) {
+      pool = pool.slice();
+      for (var i = pool.length - 1; i > 0; i--) {
+        var r = Math.floor(Math.random() * (i + 1));
+        var tmp = pool[i]; pool[i] = pool[r]; pool[r] = tmp;
+      }
+    }
+    return pool;
+  }
+
+  function renderScopeBarHtml() {
+    var sc = state.testScope;
+    var totalDays = getTotalDays();
+    var fromOpts = "";
+    var toOpts = "";
+    for (var d = 1; d <= totalDays; d++) {
+      fromOpts += '<option value="' + d + '"' + (sc.fromDay === d ? ' selected' : '') + '>Day ' + d + '</option>';
+      toOpts += '<option value="' + d + '"' + (sc.toDay === d ? ' selected' : '') + '>Day ' + d + '</option>';
+    }
+
+    return '' +
+      '<div class="scope-bar">' +
+        '<div class="scope-presets">' +
+          '<button class="pill' + (sc.preset === "range_unmastered" ? " active" : "") + '" data-action="setTestPreset" data-preset="range_unmastered">🎯 Day 1 ~ Day ' + state.day + ' 未掌握</button>' +
+          '<button class="pill eb-pill' + (sc.preset === "ebbinghaus" ? " active" : "") + '" data-action="setTestPreset" data-preset="ebbinghaus">📈 今日曲线词</button>' +
+          '<button class="pill review-pill' + (sc.preset === "review_only" ? " active" : "") + '" data-action="setTestPreset" data-preset="review_only">↻ 全部需复习</button>' +
+        '</div>' +
+        '<div class="scope-custom-row">' +
+          '<span>自由范围：从</span>' +
+          '<span class="scope-select-box"><select id="scopeFromDay">' + fromOpts + '</select></span>' +
+          '<span>到</span>' +
+          '<span class="scope-select-box"><select id="scopeToDay">' + toOpts + '</select></span>' +
+          '<label class="scope-chk"><input type="checkbox" id="scopeOnlyUnmastered"' + (sc.onlyUnmastered ? ' checked' : '') + '> 仅测未掌握的词</label>' +
+          '<label class="scope-chk"><input type="checkbox" id="scopeShuffleChk"' + (sc.shuffled ? ' checked' : '') + '> 🔀 乱序</label>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function refreshRecallPool() {
+    state.recallPool = buildTestPool();
+    state.recallIdx = 0;
+    state.recallRevealed = false;
+  }
+
+  function renderRecallMode() {
+    document.getElementById("viewTitle").textContent = "🔍 拼写自查复习模式（共 " + state.recallPool.length + " 词待自查）";
+    var root = document.getElementById("mainContent");
+    var html = renderScopeBarHtml();
+
+    if (!state.recallPool.length) {
+      html += '<div class="recall-wrap"><p style="color:var(--muted);padding:30px 0;">当前所选范围内没有待自查的单词（或已全部掌握 ★），请调整上方范围。</p></div>';
+      root.innerHTML = html;
+      return;
+    }
+
+    if (state.recallIdx >= state.recallPool.length) state.recallIdx = 0;
+    if (state.recallIdx < 0) state.recallIdx = state.recallPool.length - 1;
+    var item = state.recallPool[state.recallIdx];
+    var curSt = getStatus(item);
+    var curStBadge = curSt === "mastered"
+      ? '<span class="stat-chip" style="background:var(--primary-light);color:var(--primary);font-size:11px;">★ 已掌握</span>'
+      : (curSt === "review"
+        ? '<span class="stat-chip" style="background:var(--amber-bg);color:#b45309;font-size:11px;">↻ 需复习</span>'
+        : '<span class="stat-chip" style="background:#f1ede2;color:var(--muted);font-size:11px;">☆ 未学</span>');
+
+    html += '' +
+      '<div class="recall-wrap">' +
+        '<div class="recall-header">' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;">进度: <strong>' + (state.recallIdx + 1) + ' / ' + state.recallPool.length + '</strong> ' + curStBadge + '</span>' +
+          '<label style="cursor:pointer;display:flex;align-items:center;gap:5px;">' +
+            '<input type="checkbox" id="recallHideIpaChk"' + (state.recallHideIpa ? ' checked' : '') + '> 隐藏音标与词性' +
+          '</label>' +
+        '</div>' +
+        '<div class="recall-word" data-action="speakWord" data-word="' + escapeHtml(item.w) + '">' + escapeHtml(item.w) + '</div>' +
+        '<div class="recall-sub">' +
+          (!state.recallHideIpa ? (escapeHtml(item.pos) + ' ' + escapeHtml(item.ipa || "")) : '（已隐藏音标，点击单词听发音）') +
+          '<button class="tool-btn" data-action="speakWord" data-word="' + escapeHtml(item.w) + '">🔊 听发音</button>' +
+        '</div>' +
+        (!state.recallRevealed ? (
+          '<button class="recall-reveal-btn" data-action="revealRecall">👁️ 显示中文意思与例句 (Space)</button>'
+        ) : (
+          '<div class="recall-answer-box">' +
+            '<div style="font-size:19px;font-weight:800;color:var(--primary);margin-bottom:6px;">' + escapeHtml(item.m) + '</div>' +
+            (item.slang ? '<div style="font-size:12.5px;color:var(--purple);margin-bottom:8px;">💬 雅加达口语: <strong>' + escapeHtml(item.slang) + '</strong></div>' : '') +
+            (item.ex ? (
+              '<div class="example-box" style="background:#fff;border:1px solid var(--border);">' +
+                '<div>' +
+                  '<div class="ex-id">' + formatClickableSentence(item.ex) + '</div>' +
+                  '<div class="ex-zh">' + escapeHtml(item.zh || "") + '</div>' +
+                '</div>' +
+                '<button class="tool-btn" data-action="speakSentence" data-ex="' + encodeURIComponent(item.ex) + '">🔊</button>' +
+              '</div>'
+            ) : '') +
+            '<div class="recall-actions">' +
+              '<button class="btn-forgot" data-action="gradeRecall" data-word="' + escapeHtml(item.w) + '" data-res="review">↻ 没想起来（加入需复习）</button>' +
+              '<button class="btn-knew" data-action="gradeRecall" data-word="' + escapeHtml(item.w) + '" data-res="mastered">★ 记住了（标为已掌握）</button>' +
+            '</div>' +
+          '</div>'
+        )) +
+        '<div class="recall-nav-row">' +
+          '<button class="recall-nav-btn" data-action="prevRecall">← 上一个词</button>' +
+          '<button class="recall-nav-btn" data-action="nextRecall">下一个词 →</button>' +
+        '</div>' +
+      '</div>';
+
+    root.innerHTML = html;
+  }
+
+  function refreshQuizPool() {
+    state.quizPool = buildTestPool();
+    state.quizIdx = 0;
+    state.quizAnswered = null;
+    state.quizScore = 0;
+    state.quizTotal = 0;
+    window._quizOpts = null;
+  }
+
+  function renderQuizMode() {
+    document.getElementById("viewTitle").textContent = "🎯 四选一测验（得分: " + state.quizScore + " / " + state.quizTotal + " · 题库 " + state.quizPool.length + " 词）";
+    var root = document.getElementById("mainContent");
+    var html = renderScopeBarHtml();
+
+    if (!state.quizPool.length) {
+      html += '<div class="recall-wrap"><p style="color:var(--muted);padding:30px 0;">当前所选范围内暂无可测验单词，请调整上方范围。</p></div>';
+      root.innerHTML = html;
+      return;
+    }
+
+    if (state.quizIdx >= state.quizPool.length) state.quizIdx = 0;
+    var target = state.quizPool[state.quizIdx];
+
+    if (!window._quizOpts || window._quizTargetWord !== target.w) {
+      var all = getAllWords();
+      var others = all.filter(function(x) { return wordKey(x.w) !== wordKey(target.w); })
+        .sort(function() { return Math.random() - 0.5; })
+        .slice(0, 3);
+      window._quizOpts = [target].concat(others).sort(function() { return Math.random() - 0.5; });
+      window._quizTargetWord = target.w;
+    }
+
+    html += '' +
+      '<div class="recall-wrap" style="text-align:left;">' +
+        '<div class="recall-header">' +
+          '<span>第 <strong>' + (state.quizIdx + 1) + ' / ' + state.quizPool.length + '</strong> 题</span>' +
+          '<button class="tool-btn" data-action="speakWord" data-word="' + escapeHtml(target.w) + '">🔊 朗读单词</button>' +
+        '</div>' +
+        '<div style="font-size:32px;font-weight:800;text-align:center;margin:8px 0 18px;">' + escapeHtml(target.w) + '</div>' +
+        '<div>' +
+          window._quizOpts.map(function(opt) {
+            var cls = "quiz-opt";
+            if (state.quizAnswered !== null) {
+              if (wordKey(opt.w) === wordKey(target.w)) cls += " correct";
+              else if (wordKey(opt.w) === state.quizAnswered) cls += " wrong";
+            }
+            return '<button class="' + cls + '" data-action="answerQuiz" data-opt="' + escapeHtml(opt.w) + '" data-target="' + escapeHtml(target.w) + '">' + escapeHtml(opt.m) + '</button>';
+          }).join("") +
+        '</div>' +
+        (state.quizAnswered !== null ? '<div style="text-align:right;margin-top:12px;"><button class="tool-btn primary" data-action="nextQuiz">下一题 →</button></div>' : '') +
+      '</div>';
+
+    root.innerHTML = html;
+  }
+
+  // =========================================================================
+  // 9. 连播磨耳朵
+  // =========================================================================
+  function stopLoop() {
+    state.looping = false;
+    clearTimeout(state.loopTimer);
+    var btn = document.getElementById("loopBtn");
+    if (btn) { btn.classList.remove("active"); btn.textContent = "▶️ 连播"; }
+    document.querySelectorAll(".loop-active").forEach(function(el) { el.classList.remove("loop-active"); });
+  }
+
+  function startLoop() {
+    var list = getCurrentLearnList();
+    if (!list.length) { showToast("当前列表没有可连播的单词"); return; }
+    state.looping = true;
+    state.loopIdx = 0;
+    var btn = document.getElementById("loopBtn");
+    if (btn) { btn.classList.add("active"); btn.textContent = "⏹️ 停止"; }
+
+    function step() {
+      if (!state.looping) return;
+      var curList = getCurrentLearnList();
+      if (!curList.length) { stopLoop(); return; }
+      if (state.loopIdx >= curList.length) state.loopIdx = 0;
+      var item = curList[state.loopIdx];
+      document.querySelectorAll(".loop-active").forEach(function(el) { el.classList.remove("loop-active"); });
+      var cardEl = document.querySelector('[data-loop-idx="' + state.loopIdx + '"]');
+      if (cardEl) {
+        cardEl.classList.add("loop-active");
+        try { cardEl.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+      }
+      speakText(item.w);
+      state.loopTimer = setTimeout(function() {
+        if (!state.looping) return;
+        if (item.ex) speakText(item.ex);
+        state.loopIdx++;
+        state.loopTimer = setTimeout(step, 3400);
+      }, 1500);
+    }
+    step();
+  }
+
+  function renderAll() {
+    var isLearn = state.mode === "learn";
+    document.getElementById("filterSection").style.display = isLearn ? "block" : "none";
+    document.getElementById("searchSection").style.display = isLearn ? "block" : "none";
+
+    document.querySelectorAll(".mode-btn").forEach(function(btn) {
+      btn.classList.toggle("active", btn.dataset.val === state.mode);
+    });
+
+    renderEbbinghausPanel();
+    renderTabs();
+    if (state.mode === "learn") renderLearnMode();
+    else if (state.mode === "recall") renderRecallMode();
+    else renderQuizMode();
+  }
+
+  // =========================================================================
+  // 10. 全局统一 data-action 事件委托
+  // =========================================================================
+  document.addEventListener("click", function(e) {
+    var target = e.target.closest("[data-action]");
+    if (!target) return;
+    var act = target.dataset.action;
+
+    if (act === "setMode") {
+      stopLoop();
+      state.mode = target.dataset.val;
+      if (state.mode === "recall") {
+        state.testScope.toDay = state.day;
+        refreshRecallPool();
+      } else if (state.mode === "quiz") {
+        state.testScope.toDay = state.day;
+        refreshQuizPool();
+      }
+      renderAll();
+    } else if (act === "selectDay") {
+      stopLoop();
+      state.cat = "全部";
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      state.day = parseInt(target.dataset.day, 10) || 1;
+      state.testScope.toDay = state.day;
+      saveState();
+      if (state.mode !== "learn") state.mode = "learn";
+      renderAll();
+    } else if (act === "selectCat") {
+      stopLoop();
+      state.cat = target.dataset.cat;
+      renderAll();
+    } else if (act === "launchEbbinghausRecall") {
+      stopLoop();
+      state.mode = "recall";
+      state.testScope.preset = "ebbinghaus";
+      state.testScope.onlyUnmastered = true;
+      refreshRecallPool();
+      renderAll();
+    } else if (act === "browseEbbinghausCards") {
+      stopLoop();
+      state.mode = "learn";
+      state.cat = "艾宾浩斯今日曲线";
+      renderAll();
+    } else if (act === "speakWord") {
+      e.stopPropagation();
+      speakText(target.dataset.word);
+    } else if (act === "speakSentence") {
+      e.stopPropagation();
+      speakText(decodeURIComponent(target.dataset.ex));
+    } else if (act === "speakLookupWord") {
+      if (state.activeLookup) speakText(state.activeLookup.word);
+    } else if (act === "lookupToken") {
+      e.stopPropagation();
+      lookupToken(target.dataset.tok);
+    } else if (act === "cycleStatus") {
+      e.stopPropagation();
+      var w = target.dataset.word;
+      var item = getAllWords().find(function(x) { return wordKey(x.w) === wordKey(w); });
+      if (!item) return;
+      var cur = getStatus(item);
+      var next = cur === "none" ? "review" : (cur === "review" ? "mastered" : "none");
+      setStatus(item, next);
+      renderAll();
+    } else if (act === "deleteCustomWord") {
+      e.stopPropagation();
+      var delId = target.dataset.id;
+      state.customWords = state.customWords.filter(function(x) { return String(x.id) !== String(delId); });
+      saveState();
+      showToast("已删除该扩展生词");
+      renderAll();
+    } else if (act === "toggleSpeed") {
+      state.speed = state.speed === 1.0 ? 0.7 : 1.0;
+      target.textContent = "🔊 " + state.speed.toFixed(1) + "x";
+      saveState();
+    } else if (act === "toggleLoop") {
+      if (state.looping) stopLoop();
+      else startLoop();
+    } else if (act === "toggleBlind") {
+      state.blind = !state.blind;
+      target.classList.toggle("active", state.blind);
+      renderLearnMode();
+    } else if (act === "revealCard") {
+      var card = target.closest(".card");
+      if (card) card.classList.toggle("revealed");
+    } else if (act === "clearSearch") {
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      renderAll();
+    } else if (act === "testVoice") {
+      speakText("Selamat belajar bahasa Indonesia!");
+    } else if (act === "setTestPreset") {
+      var p = target.dataset.preset;
+      state.testScope.preset = p;
+      if (p === "range_unmastered") {
+        state.testScope.fromDay = 1;
+        state.testScope.toDay = state.day;
+        state.testScope.onlyUnmastered = true;
+      }
+      if (state.mode === "recall") refreshRecallPool();
+      else refreshQuizPool();
+      renderAll();
+    } else if (act === "revealRecall") {
+      state.recallRevealed = true;
+      renderRecallMode();
+    } else if (act === "prevRecall") {
+      if (state.recallPool.length) {
+        state.recallIdx = (state.recallIdx - 1 + state.recallPool.length) % state.recallPool.length;
+        state.recallRevealed = false;
+        renderRecallMode();
+      }
+    } else if (act === "nextRecall") {
+      if (state.recallPool.length) {
+        state.recallIdx = (state.recallIdx + 1) % state.recallPool.length;
+        state.recallRevealed = false;
+        renderRecallMode();
+      }
+    } else if (act === "gradeRecall") {
+      var gw = target.dataset.word;
+      var res = target.dataset.res;
+      var gItem = getAllWords().find(function(x) { return wordKey(x.w) === wordKey(gw); });
+      if (gItem) setStatus(gItem, res);
+      showToast(res === "review" ? "↻ 已标为需复习" : "★ 已标为已掌握");
+      if (state.recallPool.length) {
+        state.recallIdx = (state.recallIdx + 1) % state.recallPool.length;
+      }
+      state.recallRevealed = false;
+      renderAll();
+    } else if (act === "answerQuiz") {
+      if (state.quizAnswered !== null) return;
+      var optW = wordKey(target.dataset.opt);
+      var tarW = wordKey(target.dataset.target);
+      state.quizAnswered = optW;
+      state.quizTotal++;
+      if (optW === tarW) {
+        state.quizScore++;
+      } else {
+        var tItem = getAllWords().find(function(x) { return wordKey(x.w) === tarW; });
+        if (tItem) setStatus(tItem, "review");
+      }
+      renderQuizMode();
+    } else if (act === "nextQuiz") {
+      state.quizIdx++;
+      state.quizAnswered = null;
+      renderQuizMode();
+    } else if (act === "markReviewLookup") {
+      if (state.activeLookup && state.activeLookup.foundBase) {
+        setStatus(state.activeLookup.foundBase, "review");
+        showToast("已标为「需复习」");
+        document.getElementById("wordLookupModal").classList.remove("show");
+        renderAll();
+      }
+    } else if (act === "quickAddFromExample") {
+      if (!state.activeLookup) return;
+      var nw = state.activeLookup.word;
+      var exists = state.customWords.some(function(x) { return wordKey(x.w) === wordKey(nw); });
+      if (!exists) {
+        var newObj = {
+          id: "ex_" + Date.now(),
+          w: nw,
+          pos: "v./n.",
+          ipa: "",
+          cat: "扩展生词",
+          slang: "",
+          m: state.activeLookup.auxMeaning || "例句生词（可补充释义）",
+          ex: "",
+          zh: "",
+          addedDay: state.day,
+          source: "example"
+        };
+        state.customWords.push(newObj);
+        setStatus(newObj, "review");
+        showToast("已加入 Day " + state.day + " 例句生词本！");
+      } else {
+        showToast("该词已在扩展生词本中");
+      }
+      document.getElementById("wordLookupModal").classList.remove("show");
+      renderAll();
+    } else if (act === "openSyncModal") {
+      document.getElementById("syncTextarea").value = JSON.stringify({
+        perDay: state.perDay,
+        day: state.day,
+        statusMap: state.statusMap,
+        customWords: state.customWords
+      });
+      document.getElementById("syncModal").classList.add("show");
+    } else if (act === "copySyncCode") {
+      var ta = document.getElementById("syncTextarea");
+      ta.select();
+      ta.setSelectionRange(0, 999999);
+      try {
+        document.execCommand("copy");
+        showToast("📋 进度码已复制！更新文件后粘贴即可恢复");
+      } catch (err) {
+        showToast("请手动全选文本框内容复制");
+      }
+    } else if (act === "restoreSyncCode") {
+      applyImportedJson(document.getElementById("syncTextarea").value.trim());
+    } else if (act === "exportJsonFile") {
+      try {
+        var dataStr = JSON.stringify({
+          perDay: state.perDay,
+          day: state.day,
+          statusMap: state.statusMap,
+          customWords: state.customWords
+        }, null, 2);
+        var blob = new Blob([dataStr], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "indonesian_vocab_backup.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast("⬇️ 进度备份文件 (.json) 已导出！");
+      } catch (err) {
+        showToast("导出失败，请使用「一键复制进度码」");
+      }
+    } else if (act === "triggerImportFile") {
+      document.getElementById("importFileInput").click();
+    } else if (act === "openAddModal") {
+      document.getElementById("addModalTitle").textContent = "➕ 添加自定义生词到 Day " + state.day;
+      document.getElementById("addModal").classList.add("show");
+    } else if (act === "saveNewWord") {
+      var wIn = document.getElementById("addWordIn").value.trim();
+      var mIn = document.getElementById("addMeaningIn").value.trim();
+      if (!wIn || !mIn) { showToast("请填写单词和中文释义"); return; }
+      var added = {
+        id: "c_" + Date.now(),
+        w: wIn,
+        pos: document.getElementById("addPosIn").value.trim() || "v.",
+        ipa: "",
+        cat: "扩展生词",
+        slang: "",
+        m: mIn,
+        ex: document.getElementById("addExIdIn").value.trim(),
+        zh: document.getElementById("addExZhIn").value.trim(),
+        addedDay: state.day,
+        source: "custom"
+      };
+      state.customWords.push(added);
+      setStatus(added, "review");
+      document.getElementById("addWordIn").value = "";
+      document.getElementById("addMeaningIn").value = "";
+      document.getElementById("addExIdIn").value = "";
+      document.getElementById("addExZhIn").value = "";
+      document.getElementById("addModal").classList.remove("show");
+      showToast("已加入 Day " + state.day + " 扩展生词本！");
+      renderAll();
+    } else if (act === "closeModals") {
+      document.querySelectorAll(".modal-mask").forEach(function(m) { m.classList.remove("show"); });
+    } else if (act === "closeModalOnMask") {
+      if (e.target.classList.contains("modal-mask")) e.target.classList.remove("show");
+    }
+  });
+
+  function applyImportedJson(rawText) {
+    try {
+      var parsed = JSON.parse(rawText);
+      if (parsed.statusMap) Object.assign(state.statusMap, parsed.statusMap);
+      if (Array.isArray(parsed.customWords)) state.customWords = parsed.customWords;
+      if (parsed.perDay) state.perDay = parseInt(parsed.perDay, 10) || 20;
+      if (parsed.day) state.day = parseInt(parsed.day, 10) || 1;
+      saveState();
+      document.getElementById("syncModal").classList.remove("show");
+      showToast("✅ 进度恢复成功！");
+      renderAll();
+    } catch (err) {
+      showToast("进度码或文件格式不正确，请重试");
+    }
+  }
+
+  document.addEventListener("change", function(e) {
+    if (e.target.id === "perDaySelect") {
+      state.perDay = parseInt(e.target.value, 10) || 20;
+      state.day = 1;
+      saveState();
+      renderAll();
+    } else if (e.target.id === "scopeFromDay") {
+      state.testScope.fromDay = parseInt(e.target.value, 10) || 1;
+      state.testScope.preset = "custom";
+      if (state.mode === "recall") refreshRecallPool(); else refreshQuizPool();
+      renderAll();
+    } else if (e.target.id === "scopeToDay") {
+      state.testScope.toDay = parseInt(e.target.value, 10) || state.day;
+      state.testScope.preset = "custom";
+      if (state.mode === "recall") refreshRecallPool(); else refreshQuizPool();
+      renderAll();
+    } else if (e.target.id === "scopeOnlyUnmastered") {
+      state.testScope.onlyUnmastered = e.target.checked;
+      if (state.mode === "recall") refreshRecallPool(); else refreshQuizPool();
+      renderAll();
+    } else if (e.target.id === "scopeShuffleChk") {
+      state.testScope.shuffled = e.target.checked;
+      if (state.mode === "recall") refreshRecallPool(); else refreshQuizPool();
+      renderAll();
+    } else if (e.target.id === "recallHideIpaChk") {
+      state.recallHideIpa = e.target.checked;
+      renderRecallMode();
+    } else if (e.target.id === "importFileInput") {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) { applyImportedJson(ev.target.result); };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+  });
+
+  document.getElementById("searchInput").addEventListener("input", function(e) {
+    state.search = e.target.value;
+    renderAll();
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (state.mode !== "recall" || document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      state.recallRevealed = !state.recallRevealed;
+      renderRecallMode();
+    } else if (e.code === "ArrowLeft") {
+      e.preventDefault();
+      if (state.recallPool.length) {
+        state.recallIdx = (state.recallIdx - 1 + state.recallPool.length) % state.recallPool.length;
+        state.recallRevealed = false;
+        renderRecallMode();
+      }
+    } else if (e.code === "ArrowRight") {
+      e.preventDefault();
+      if (state.recallPool.length) {
+        state.recallIdx = (state.recallIdx + 1) % state.recallPool.length;
+        state.recallRevealed = false;
+        renderRecallMode();
+      }
+    }
+  });
+
+  function bootstrapApp() {
+    try {
+      loadState();
+      initVoices();
+      var perSel = document.getElementById("perDaySelect");
+      if (perSel) perSel.value = String(state.perDay);
+      var spBtn = document.getElementById("speedBtn");
+      if (spBtn) spBtn.textContent = "🔊 " + state.speed.toFixed(1) + "x";
+      renderAll();
+    } catch (err) {
+      var banner = document.getElementById("errorBanner");
+      if (banner) {
+        banner.style.display = "block";
+        banner.textContent = "页面初始化异常: " + (err && err.message ? err.message : String(err));
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootstrapApp);
+  } else {
+    bootstrapApp();
+  }
+})();
+</script>
+</body>
+</html>
